@@ -20,6 +20,7 @@ sukses([
         'GET  toko.php'     => 'Daftar toko',
         'POST absen.php'    => 'Check-in / check-out',
         'GET  kunjungan.php'=> 'Riwayat kunjungan',
+        'GET/POST kunjungan_toko_baru.php' => 'Kunjungan ke toko baru + approval HR',
         'GET/POST presensi.php' => 'Pengaturan jam clock in / clock out (HR mengatur)',
         'GET/POST wajah.php'=> 'Token wajah milik sales sendiri',
         'POST upload_lampiran.php' => 'Unggah lampiran surat izin/cuti (PDF/JPG/PNG)',

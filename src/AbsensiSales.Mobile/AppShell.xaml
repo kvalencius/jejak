@@ -19,6 +19,10 @@
             ContentTemplate="{DataTemplate views:AbsensiPertamaPage}"
             Route="absensi" />
         <ShellContent
+            Title="Toko Baru"
+            ContentTemplate="{DataTemplate views:KunjunganTokoBaruPage}"
+            Route="toko-baru" />
+        <ShellContent
             Title="Laporan"
             ContentTemplate="{DataTemplate views:LaporanPage}"
             Route="laporan" />

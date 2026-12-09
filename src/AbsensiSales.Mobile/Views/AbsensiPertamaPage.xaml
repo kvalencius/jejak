@@ -50,7 +50,7 @@
                             VerticalOptions="Center">
 
                             <Label
-                                Text="Jejak Sales"
+                                Text="Jejak"
                                 FontSize="16"
                                 FontFamily="InterBold"/>
 
@@ -214,6 +214,27 @@
                     </VerticalStackLayout>
                 </controls:SolidCard>
 
+
+                <!-- Absensi terakhir belum selesai (mis. aplikasi tertutup paksa) -->
+                <controls:SolidCard Tone="Yellow"
+                                    Padding="14"
+                                    Margin="0,0,0,12"
+                                    IsVisible="{Binding AdaAbsensiTertunda}">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Absensi belum selesai"
+                               TextColor="{StaticResource Navy}"
+                               FontFamily="OpenSansSemibold"
+                               FontSize="14"/>
+                        <Label Text="{Binding InfoAbsensiTertunda}"
+                               TextColor="{StaticResource TextSecondary}"
+                               FontSize="12"/>
+                        <Button Text="Lanjutkan absensi terakhir"
+                                Style="{StaticResource NavyButton}"
+                                Command="{Binding LanjutkanAbsensiCommand}"
+                                HeightRequest="46"
+                                AutomationId="ButtonLanjutkanAbsensi"/>
+                    </VerticalStackLayout>
+                </controls:SolidCard>
 
                 <Button
                     Text="{Binding LabelTombol}"

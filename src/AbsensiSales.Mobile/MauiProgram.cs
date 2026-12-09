@@ -12,6 +12,27 @@ public static class MauiProgram
 {
     public static MauiApp CreateMauiApp()
     {
+        AppDomain.CurrentDomain.FirstChanceException += (_, e) =>
+        {
+            if (e.Exception is not NullReferenceException)
+                return;
+
+            try
+            {
+                var folder = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "AbsensiSalesMobile");
+                Directory.CreateDirectory(folder);
+                File.AppendAllText(
+                    Path.Combine(folder, "crash.log"),
+                    $"=== {DateTime.Now:yyyy-MM-dd HH:mm:ss} ===\n{e.Exception}\n\n");
+            }
+            catch
+            {
+                // jangan buat crash baru saat mencatat
+            }
+        };
+
         var builder = MauiApp.CreateBuilder();
 		builder
 			.UseMauiApp<App>()
@@ -35,6 +56,7 @@ public static class MauiProgram
 
         // Layanan aplikasi
         builder.Services.AddSingleton<AbsensiFlowState>();
+        builder.Services.AddSingleton<AbsensiDraftService>();
         builder.Services.AddSingleton<GpsService>();
         builder.Services.AddSingleton<FaceService>();
         builder.Services.AddSingleton<NotificationService>();
@@ -53,6 +75,8 @@ public static class MauiProgram
         builder.Services.AddTransient<FotoTokoViewModel>();
         builder.Services.AddTransient<VerifikasiDataViewModel>();
         builder.Services.AddTransient<LaporanViewModel>();
+        builder.Services.AddTransient<KunjunganTokoBaruViewModel>();
+        builder.Services.AddTransient<FormKunjunganTokoBaruViewModel>();
         builder.Services.AddTransient<PengajuanIzinViewModel>();
         builder.Services.AddTransient<StatusPermohonanViewModel>();
         builder.Services.AddTransient<ProfilViewModel>();
@@ -67,6 +91,8 @@ public static class MauiProgram
         builder.Services.AddTransient<FotoTokoPage>();
         builder.Services.AddTransient<VerifikasiDataPage>();
         builder.Services.AddTransient<LaporanPage>();
+        builder.Services.AddTransient<KunjunganTokoBaruPage>();
+        builder.Services.AddTransient<FormKunjunganTokoBaruPage>();
         builder.Services.AddTransient<PengajuanIzinPage>();
         builder.Services.AddTransient<StatusPermohonanPage>();
         builder.Services.AddTransient<ProfilPage>();

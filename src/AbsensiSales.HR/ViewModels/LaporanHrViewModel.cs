@@ -4,6 +4,7 @@ using AbsensiSales.Core.Api;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Maui.ApplicationModel;
+using Microsoft.Maui.Graphics;
 
 namespace AbsensiSales.HR.ViewModels;
 
@@ -21,7 +22,21 @@ public partial class LaporanHrViewModel : ObservableObject
         Paginasi.Berubah += (_, _) => TampilkanHalaman();
     }
 
-    public ObservableCollection<KunjunganTabelItem> DaftarKunjungan { get; } = new();
+    // ---- Tabel dinamis ----
+
+    public IReadOnlyList<TabelKolom> KolomKunjungan { get; } = new[]
+    {
+        new TabelKolom { Nama = "Sales", Lebar = 170 },
+        new TabelKolom { Nama = "Toko", Lebar = 170 },
+        new TabelKolom { Nama = "Abs. awal", Lebar = 85 },
+        new TabelKolom { Nama = "Catat", Lebar = 85 },
+        new TabelKolom { Nama = "Lokasi GPS", Lebar = 160 },
+        new TabelKolom { Nama = "Foto", Lebar = 130 },
+        new TabelKolom { Nama = "Status", Lebar = 110 }
+    };
+
+    [ObservableProperty]
+    private IReadOnlyList<TabelBaris> _barisKunjungan = Array.Empty<TabelBaris>();
 
     public Paginasi Paginasi { get; } = new(7);
 
@@ -60,6 +75,17 @@ public partial class LaporanHrViewModel : ObservableObject
 
     [ObservableProperty]
     private bool _adaError;
+
+    /* ---------- Pratinjau foto ---------- */
+
+    [ObservableProperty]
+    private bool _isPreviewFotoTerbuka;
+
+    [ObservableProperty]
+    private string? _fotoPreviewUrl;
+
+    [ObservableProperty]
+    private string _judulPreviewFoto = string.Empty;
 
     public async Task MuatAsync()
     {
@@ -130,7 +156,7 @@ public partial class LaporanHrViewModel : ObservableObject
                 Lokasi = FormatLokasi(kunjungan),
                 Status = ApiMapper.StatusKunjungan(kunjungan.StatusVerifikasi),
                 AdaWajah = (kunjungan.SkorWajah ?? 0) > 0,
-                AdaFoto = !string.IsNullOrWhiteSpace(kunjungan.FotoBukti)
+                FotoBukti = kunjungan.FotoBukti?.Trim() ?? string.Empty
             });
         }
 
@@ -188,13 +214,109 @@ public partial class LaporanHrViewModel : ObservableObject
         KunjunganTerpilih = null;
     }
 
+    [RelayCommand]
+    private void BukaPreviewFoto(KunjunganTabelItem? item)
+    {
+        if (item is null || !item.AdaFoto || string.IsNullOrWhiteSpace(item.FotoUrl))
+        {
+            return;
+        }
+
+        FotoPreviewUrl = item.FotoUrl;
+        JudulPreviewFoto = item.NamaFoto;
+        IsPreviewFotoTerbuka = true;
+    }
+
+    [RelayCommand]
+    private void TutupPreviewFoto()
+    {
+        IsPreviewFotoTerbuka = false;
+        FotoPreviewUrl = null;
+    }
+
     private void TampilkanHalaman()
     {
-        DaftarKunjungan.Clear();
+        var baris = new List<TabelBaris>();
+
         foreach (var item in Paginasi.Potong(_terfilter))
         {
-            DaftarKunjungan.Add(item);
+            baris.Add(new TabelBaris
+            {
+                Sel = new TabelSel[]
+                {
+                    new()
+                    {
+                        Teks = item.NamaSales,
+                        SubTeks = item.Nip,
+                        Lebar = 170,
+                        FontFamily = "OpenSansSemibold",
+                        UkuranFont = 12.5
+                    },
+                    new()
+                    {
+                        Teks = item.NamaToko,
+                        SubTeks = item.KodeToko,
+                        Lebar = 170,
+                        UkuranFont = 12.5
+                    },
+                    new()
+                    {
+                        Teks = item.WaktuAwal,
+                        Lebar = 85,
+                        UkuranFont = 12
+                    },
+                    new()
+                    {
+                        Teks = item.WaktuCatat,
+                        Lebar = 85,
+                        UkuranFont = 12
+                    },
+                    new()
+                    {
+                        Teks = item.Lokasi,
+                        Lebar = 160,
+                        UkuranFont = 12,
+                        Warna = Color.FromArgb("#2E7D4F")
+                    },
+                    new()
+                    {
+                        Teks = item.NamaFoto,
+                        Lebar = 130,
+                        FontFamily = item.AdaFoto ? "OpenSansSemibold" : "OpenSansRegular",
+                        UkuranFont = 11.5,
+                        Warna = item.AdaFoto
+                            ? Color.FromArgb("#8A5A00")
+                            : Color.FromArgb("#9CA3AF"),
+                        PerintahTap = BukaPreviewFotoCommand,
+                        ParameterTap = item
+                    },
+                    new()
+                    {
+                        Jenis = TabelSelJenis.Badge,
+                        Teks = item.Status,
+                        Lebar = 110,
+                        Warna = TabelWarna.TeksStatus(item.Status),
+                        WarnaLatar = TabelWarna.LatarStatus(item.Status),
+                        FontFamily = "OpenSansSemibold",
+                        UkuranFont = 11.5
+                    }
+                },
+                Aksi = new TabelAksi[]
+                {
+                    new()
+                    {
+                        Teks = "Detail >",
+                        Gaya = "GhostButton",
+                        UkuranFont = 12,
+                        Tinggi = 32,
+                        Perintah = BukaDetailCommand,
+                        Parameter = item
+                    }
+                }
+            });
         }
+
+        BarisKunjungan = baris;
     }
 
     [RelayCommand]

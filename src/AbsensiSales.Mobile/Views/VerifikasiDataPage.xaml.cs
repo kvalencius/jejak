@@ -17,4 +17,7 @@ public partial class VerifikasiDataPage : ContentPage
         base.OnAppearing();
         _viewModel.OnAppearing();
     }
+
+    // Absensi yang sudah dimulai harus diselesaikan; kembali tidak diizinkan.
+    protected override bool OnBackButtonPressed() => true;
 }

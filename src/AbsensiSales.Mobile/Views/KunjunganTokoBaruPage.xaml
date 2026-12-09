@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="AbsensiSales.Mobile.Views.KunjunganTokoBaruPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:AbsensiSales.Mobile.Controls"
+    xmlns:vm="clr-namespace:AbsensiSales.Mobile.ViewModels"
+    x:DataType="vm:KunjunganTokoBaruViewModel"
+    Title="Toko Baru"
+    Shell.NavBarIsVisible="False"
+    Shell.TabBarIsVisible="False">
+
+    <Grid>
+
+        <ScrollView>
+            <VerticalStackLayout Padding="20,20,20,92" Spacing="0">
+
+                <!-- Header -->
+                <Grid
+                    ColumnDefinitions="Auto,*"
+                    ColumnSpacing="10"
+                    Margin="0,0,0,18">
+
+                    <controls:BackButton
+                        Grid.Column="0"
+                        FallbackRoute="//login"
+                        Margin="0"
+                        VerticalOptions="Center" />
+
+                    <Grid
+                        Grid.Column="1"
+                        ColumnDefinitions="Auto,*"
+                        ColumnSpacing="10"
+                        VerticalOptions="Center">
+
+                        <Image
+                            Grid.Column="0"
+                            Source="logo_jejak.png"
+                            WidthRequest="40"
+                            HeightRequest="40"
+                            Aspect="AspectFit"
+                            VerticalOptions="Center" />
+
+                        <VerticalStackLayout
+                            Grid.Column="1"
+                            Spacing="1"
+                            VerticalOptions="Center">
+                            <Label Text="Jejak" FontSize="16" FontFamily="InterBold" />
+                            <Label Text="Kunjungan toko baru" FontSize="11" TextColor="{StaticResource TextSecondary}" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </Grid>
+
+                <Label Text="Kunjungan toko baru" Style="{StaticResource TitleLabel}" Margin="0,0,0,4" />
+                <Label Text="{Binding Ringkasan}" Style="{StaticResource SubtitleLabel}" Margin="0,0,0,14" />
+
+                <Button
+                    Text="+ Catat kunjungan toko baru"
+                    Style="{StaticResource PrimaryButton}"
+                    Command="{Binding TambahCommand}"
+                    AutomationId="ButtonTambahTokoBaru"
+                    Margin="0,0,0,16" />
+
+                <!-- Keadaan kosong -->
+                <controls:SolidCard Tone="Yellow" IsVisible="{Binding Kosong}">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Belum ada kunjungan toko baru" Style="{StaticResource SectionTitle}" />
+                        <Label Text="Tekan tombol di atas untuk mencatat kunjungan ke toko yang belum terdaftar." Style="{StaticResource SubtitleLabel}" />
+                    </VerticalStackLayout>
+                </controls:SolidCard>
+
+                <!-- Riwayat kunjungan toko baru -->
+                <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Daftar}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:KunjunganTokoBaruItem">
+                            <controls:SolidCard Tone="White">
+                                <VerticalStackLayout Spacing="6">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                        <Label Grid.Column="0"
+                                               Text="{Binding NamaToko}"
+                                               FontFamily="OpenSansSemibold"
+                                               FontSize="15"
+                                               VerticalOptions="Center" />
+
+                                        <Label Grid.Column="1"
+                                               Text="Pending"
+                                               Style="{StaticResource BadgeWarning}"
+                                               IsVisible="{Binding Pending}" />
+                                        <Label Grid.Column="1"
+                                               Text="Disetujui"
+                                               Style="{StaticResource BadgeSuccess}"
+                                               IsVisible="{Binding Approved}" />
+                                        <Border Grid.Column="1"
+                                                IsVisible="{Binding Rejected}"
+                                                BackgroundColor="{StaticResource DangerBg}"
+                                                StrokeThickness="0"
+                                                StrokeShape="RoundRectangle 6"
+                                                Padding="10,4"
+                                                VerticalOptions="Center">
+                                            <Label Text="Ditolak"
+                                                   TextColor="{StaticResource Danger}"
+                                                   FontFamily="OpenSansSemibold"
+                                                   FontSize="11" />
+                                        </Border>
+                                    </Grid>
+
+                                    <Label Text="{Binding NamaPemilik, StringFormat='Pemilik: {0}'}" Style="{StaticResource SubtitleLabel}" />
+                                    <Label Text="{Binding Alamat}" FontSize="12" TextColor="{StaticResource TextSecondary}" />
+                                    <Label Text="{Binding HasilKunjungan, StringFormat='Hasil: {0}'}" FontSize="12" TextColor="{StaticResource TextSecondary}" />
+                                    <Label Text="{Binding Waktu}" FontSize="11" TextColor="{StaticResource TextSecondary}" />
+
+                                    <Label Text="{Binding CatatanHr, StringFormat='Catatan HR: {0}'}"
+                                           FontSize="12"
+                                           TextColor="{StaticResource Danger}"
+                                           IsVisible="{Binding Rejected}" />
+                                </VerticalStackLayout>
+                            </controls:SolidCard>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <controls:BottomNavBar
+            ActiveTab="toko-baru"
+            VerticalOptions="End"
+            Margin="16,0,16,14" />
+
+        <controls:NotificationHost Margin="0,0,0,92" />
+
+    </Grid>
+</ContentPage>

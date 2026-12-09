@@ -5,14 +5,6 @@ using Microsoft.Maui.Graphics;
 
 namespace AbsensiSales.HR.ViewModels;
 
-/// <summary>Satu kolom di tabel payroll (dibangun dari tbl_komponen_gaji).</summary>
-public sealed class PayrollColumn
-{
-    public required string Nama { get; init; }
-    public double Lebar { get; init; } = 140;
-    public TextAlignment Rata { get; init; } = TextAlignment.Start;
-}
-
 /// <summary>Isi satu sel tabel payroll.</summary>
 public sealed class PayrollCell
 {

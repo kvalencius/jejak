@@ -317,6 +317,65 @@ public sealed class ApiService : IDisposable
     }
 
     /* ============================================================
+     * KUNJUNGAN TOKO BARU
+     * ============================================================ */
+
+    /// <summary>
+    /// GET kunjungan_toko_baru.php — daftar kunjungan ke toko yang belum
+    /// ada di master data. Sales hanya menerima miliknya; HR menerima semua.
+    /// </summary>
+    public Task<ApiResult<List<KunjunganTokoBaruDto>>> GetKunjunganTokoBaruAsync(
+        string? status = null,
+        string? tanggal = null,
+        string? periode = null,
+        int? idSales = null,
+        int? idKunjunganBaru = null,
+        CancellationToken ct = default)
+    {
+        var query = new List<string>();
+        if (!string.IsNullOrWhiteSpace(status)) query.Add("status=" + Uri.EscapeDataString(status.Trim()));
+        if (!string.IsNullOrWhiteSpace(tanggal)) query.Add("tanggal=" + Uri.EscapeDataString(tanggal.Trim()));
+        if (!string.IsNullOrWhiteSpace(periode)) query.Add("periode=" + Uri.EscapeDataString(periode.Trim()));
+        if (idSales is > 0) query.Add("id_sales=" + idSales.Value);
+        if (idKunjunganBaru is > 0) query.Add("id_kunjungan_baru=" + idKunjunganBaru.Value);
+
+        var path = "kunjungan_toko_baru.php" + (query.Count > 0 ? "?" + string.Join("&", query) : string.Empty);
+        return KirimAsync<List<KunjunganTokoBaruDto>>(HttpMethod.Get, path, null, butuhToken: true, ct);
+    }
+
+    /// <summary>POST kunjungan_toko_baru.php — kirim kunjungan toko baru (Sales).</summary>
+    public Task<ApiResult<KunjunganTokoBaruDto>> KirimKunjunganTokoBaruAsync(
+        KunjunganTokoBaruRequest permintaan,
+        CancellationToken ct = default)
+        => KirimAsync<KunjunganTokoBaruDto>(
+            HttpMethod.Post,
+            "kunjungan_toko_baru.php",
+            permintaan,
+            butuhToken: true,
+            ct);
+
+    /// <summary>Khusus HR: setujui / tolak kunjungan toko baru.</summary>
+    public Task<ApiResult<KunjunganTokoBaruDto>> SetujuiKunjunganTokoBaruAsync(
+        int idKunjunganBaru,
+        bool setujui,
+        string? catatan = null,
+        CancellationToken ct = default)
+    {
+        var permintaan = new PersetujuanKunjunganTokoBaruRequest
+        {
+            Action = setujui ? "approve" : "reject",
+            IdKunjunganBaru = idKunjunganBaru,
+            Catatan = catatan
+        };
+        return KirimAsync<KunjunganTokoBaruDto>(
+            HttpMethod.Post,
+            "kunjungan_toko_baru.php",
+            permintaan,
+            butuhToken: true,
+            ct);
+    }
+
+    /* ============================================================
      * PRESENSI (jam clock in / clock out)
      * ============================================================ */
 

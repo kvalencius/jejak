@@ -62,7 +62,7 @@
         <Grid
             x:Name="Items"
             Grid.Row="1"
-            ColumnDefinitions="*,*,*">
+            ColumnDefinitions="*,*,*,*">
 
             <!-- Absensi -->
             <Border
@@ -95,9 +95,40 @@
                 </VerticalStackLayout>
             </Border>
 
-            <!-- Laporan -->
+            <!-- Toko Baru -->
             <Border
                 Grid.Column="1"
+                BackgroundColor="#01FFFFFF"
+                StrokeThickness="0"
+                Padding="0"
+                AutomationId="TabTokoBaru">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnTokoBaruTapped" />
+                </Border.GestureRecognizers>
+                <VerticalStackLayout
+                    x:Name="TokoBaruContent"
+                    Spacing="2"
+                    HorizontalOptions="Center"
+                    VerticalOptions="Center">
+                    <Path
+                        Data="M12,2L2,7V9H3V20H9V14H15V20H21V9H22V7L12,2M12,4.15L19.5,8H4.5L12,4.15M5,10H7V13H5V10M8,10H10V13H8V10M14,10H16V13H14V10M17,10H19V13H17V10M9,15H15V20H9V15Z"
+                        Fill="#FFFFFF"
+                        Aspect="Uniform"
+                        WidthRequest="18"
+                        HeightRequest="18"
+                        HorizontalOptions="Center" />
+                    <Label
+                        Text="Toko Baru"
+                        TextColor="#FFFFFF"
+                        FontSize="10"
+                        FontFamily="OpenSansSemibold"
+                        HorizontalOptions="Center" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Laporan -->
+            <Border
+                Grid.Column="2"
                 BackgroundColor="#01FFFFFF"
                 StrokeThickness="0"
                 Padding="0"
@@ -128,7 +159,7 @@
 
             <!-- Profil -->
             <Border
-                Grid.Column="2"
+                Grid.Column="3"
                 BackgroundColor="#01FFFFFF"
                 StrokeThickness="0"
                 Padding="0"

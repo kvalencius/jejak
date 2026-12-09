@@ -16,6 +16,17 @@ public static class MauiProgram
         AppDomain.CurrentDomain.UnhandledException += (_, e) =>
             CrashLog.Catat("AppDomain.UnhandledException", e.ExceptionObject as Exception);
 
+        // Catat juga NullReferenceException yang akhirnya ditangani (mis. oleh
+        // data binding atau try/catch), supaya stack trace penyebabnya tetap
+        // tersimpan di crash.log walau aplikasi tidak berhenti.
+        AppDomain.CurrentDomain.FirstChanceException += (_, e) =>
+        {
+            if (e.Exception is NullReferenceException)
+            {
+                CrashLog.Catat("FirstChance.NullReference", e.Exception);
+            }
+        };
+
         TaskScheduler.UnobservedTaskException += (_, e) =>
         {
             CrashLog.Catat("TaskScheduler.UnobservedTaskException", e.Exception);
@@ -29,6 +40,9 @@ public static class MauiProgram
             {
                 fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                 fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
+                fonts.AddFont("Inter-Regular.ttf", "Inter");
+                fonts.AddFont("Inter-SemiBold.ttf", "InterSemiBold");
+                fonts.AddFont("Inter-Bold.ttf", "InterBold");
                 fonts.AddFont("MaterialIcons-Regular.ttf", "MaterialIcons");
             });
 
@@ -53,6 +67,7 @@ public static class MauiProgram
         builder.Services.AddTransient<ApprovalViewModel>();
         builder.Services.AddTransient<HrDashboardViewModel>();
         builder.Services.AddTransient<HrPerizinanViewModel>();
+        builder.Services.AddTransient<ApprovalTokoBaruViewModel>();
         builder.Services.AddTransient<MasterDataViewModel>();
         builder.Services.AddTransient<PayrollViewModel>();
         builder.Services.AddTransient<PengaturanPresensiViewModel>();
@@ -66,6 +81,7 @@ public static class MauiProgram
         builder.Services.AddTransient<ApprovalPage>();
         builder.Services.AddTransient<HrDashboardPage>();
         builder.Services.AddTransient<HrPerizinanPage>();
+        builder.Services.AddTransient<ApprovalTokoBaruPage>();
         builder.Services.AddTransient<MasterDataPage>();
         builder.Services.AddTransient<PayrollPage>();
         builder.Services.AddTransient<PengaturanPresensiPage>();

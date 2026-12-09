@@ -14,18 +14,21 @@ public partial class PengisianTokoViewModel : ObservableObject
     private readonly GpsService _gps;
     private readonly AbsensiFlowState _flow;
     private readonly NotificationService _notif;
+    private readonly AbsensiDraftService _draft;
     private bool _sudahNotifAbsensi;
 
     public PengisianTokoViewModel(
         ApiService api,
         GpsService gps,
         AbsensiFlowState flow,
-        NotificationService notif)
+        NotificationService notif,
+        AbsensiDraftService draft)
     {
         _api = api;
         _gps = gps;
         _flow = flow;
         _notif = notif;
+        _draft = draft;
     }
 
     public ObservableCollection<Toko> DaftarToko { get; } = new();
@@ -90,6 +93,12 @@ public partial class PengisianTokoViewModel : ObservableObject
         if (TokoTerpilih is null && DaftarToko.Count > 0)
             TokoTerpilih = DaftarToko[0];
 
+        // Saat melanjutkan absensi yang tertunda, pertahankan toko & tujuan pilihan sebelumnya.
+        if (!string.IsNullOrWhiteSpace(_flow.TujuanKunjungan))
+            TujuanKunjungan = _flow.TujuanKunjungan;
+        if (!string.IsNullOrWhiteSpace(_flow.Catatan))
+            Catatan = _flow.Catatan;
+
         await PerbaruiBuktiAsync();
     }
 
@@ -105,7 +114,7 @@ public partial class PengisianTokoViewModel : ObservableObject
                 return;
             }
 
-            var idTerpilih = TokoTerpilih?.Id ?? 0;
+            var idTerpilih = TokoTerpilih?.Id ?? _flow.TokoTerpilih?.Id ?? 0;
 
             DaftarToko.Clear();
             foreach (var toko in hasil.Data ?? new List<TokoDto>())
@@ -165,6 +174,9 @@ public partial class PengisianTokoViewModel : ObservableObject
             $"{lokasi.Latitude:F4}, {lokasi.Longitude:F4} - +/-{lokasi.AkurasiMeter:F0} m";
         InfoJarak =
             $"Jarak ke toko {Math.Round(jarak)} meter dari radius {TokoTerpilih.RadiusMeter:F0} meter.";
+
+        // Simpan progres agar bisa dilanjutkan bila aplikasi tertutup paksa.
+        await _draft.SimpanAsync();
     }
 
     [RelayCommand]
@@ -185,6 +197,7 @@ public partial class PengisianTokoViewModel : ObservableObject
         _flow.TujuanKunjungan = TujuanKunjungan;
         _flow.Catatan = Catatan;
 
+        await _draft.SimpanAsync();
         await Shell.Current.GoToAsync("verifikasi-wajah");
     }
 }

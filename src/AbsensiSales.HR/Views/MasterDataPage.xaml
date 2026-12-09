@@ -126,45 +126,9 @@
                             <Button Grid.Column="1" Text="+ Tambah sales" Style="{StaticResource PrimaryButton}" Command="{Binding TambahSalesCommand}" HeightRequest="36" />
                         </Grid>
 
-                        <Border BackgroundColor="{StaticResource SurfaceAlt}" StrokeThickness="0" StrokeShape="RoundRectangle 8" Padding="0">
-                            <Grid ColumnDefinitions="44,1.3*,1*,1.2*,150" ColumnSpacing="8" Padding="8,0">
-                                <Label Grid.Column="1" Text="Nama" Style="{StaticResource TableHeader}" />
-                                <Label Grid.Column="2" Text="NIP" Style="{StaticResource TableHeader}" />
-                                <Label Grid.Column="3" Text="Wilayah" Style="{StaticResource TableHeader}" />
-                                <Label Grid.Column="4" Text="Aksi" Style="{StaticResource TableHeader}" />
-                            </Grid>
-                        </Border>
-
-                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding DaftarSales}" Spacing="0">
-                            <BindableLayout.ItemTemplate>
-                                <DataTemplate x:DataType="vm:SalesMasterItem">
-                                    <Grid ColumnDefinitions="44,1.3*,1*,1.2*,150" ColumnSpacing="8" Padding="8,8">
-                                        <Border Grid.Column="0" Style="{StaticResource AvatarCircle}">
-                                            <Label Text="{Binding Inisial}" TextColor="{StaticResource AvatarText}" FontFamily="OpenSansSemibold" FontSize="11" HorizontalOptions="Center" VerticalOptions="Center" />
-                                        </Border>
-                                        <Label Grid.Column="1" Text="{Binding Nama}" FontFamily="OpenSansSemibold" FontSize="13" VerticalOptions="Center" LineBreakMode="TailTruncation" />
-                                        <Label Grid.Column="2" Text="{Binding Nip}" FontSize="13" TextColor="{StaticResource TextBody}" VerticalOptions="Center" />
-                                        <Label Grid.Column="3" Text="{Binding Wilayah}" FontSize="13" TextColor="{StaticResource TextBody}" VerticalOptions="Center" LineBreakMode="TailTruncation" />
-                                        <HorizontalStackLayout Grid.Column="4" Spacing="6" VerticalOptions="Center">
-                                            <Button Text="Ubah"
-                                                    Style="{StaticResource SecondaryButton}"
-                                                    FontSize="11"
-                                                    HeightRequest="30"
-                                                    Padding="8,0"
-                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MasterDataViewModel}, Mode=FindAncestorBindingContext}, Path=UbahSalesCommand}"
-                                                    CommandParameter="{Binding .}" />
-                                            <Button Text="Hapus"
-                                                    Style="{StaticResource RejectButton}"
-                                                    FontSize="11"
-                                                    HeightRequest="30"
-                                                    Padding="8,0"
-                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MasterDataViewModel}, Mode=FindAncestorBindingContext}, Path=HapusSalesCommand}"
-                                                    CommandParameter="{Binding .}" />
-                                        </HorizontalStackLayout>
-                                    </Grid>
-                                </DataTemplate>
-                            </BindableLayout.ItemTemplate>
-                        </VerticalStackLayout>
+                        <controls:TabelDinamis Kolom="{Binding KolomSales}"
+                                                Baris="{Binding BarisSales}"
+                                                LebarAksi="150" />
 
                         <BoxView HeightRequest="1" BackgroundColor="#F3F4F6" Margin="0,8,0,0" />
                         <controls:PaginationBar Sumber="{Binding PaginasiSales}" Margin="0,6,0,0" />
@@ -179,44 +143,9 @@
                             <Button Grid.Column="1" Text="+ Tambah toko" Style="{StaticResource PrimaryButton}" Command="{Binding TambahTokoCommand}" HeightRequest="36" />
                         </Grid>
 
-                        <Border BackgroundColor="{StaticResource SurfaceAlt}" StrokeThickness="0" StrokeShape="RoundRectangle 8" Padding="0">
-                            <Grid ColumnDefinitions="1*,1.2*,1.6*,80,150" ColumnSpacing="8" Padding="8,0">
-                                <Label Grid.Column="0" Text="Kode" Style="{StaticResource TableHeader}" />
-                                <Label Grid.Column="1" Text="Nama toko" Style="{StaticResource TableHeader}" />
-                                <Label Grid.Column="2" Text="Alamat" Style="{StaticResource TableHeader}" />
-                                <Label Grid.Column="3" Text="Radius" Style="{StaticResource TableHeader}" />
-                                <Label Grid.Column="4" Text="Aksi" Style="{StaticResource TableHeader}" />
-                            </Grid>
-                        </Border>
-
-                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding DaftarToko}" Spacing="0">
-                            <BindableLayout.ItemTemplate>
-                                <DataTemplate x:DataType="models:Toko">
-                                    <Grid ColumnDefinitions="1*,1.2*,1.6*,80,150" ColumnSpacing="8" Padding="8,8">
-                                        <Label Grid.Column="0" Text="{Binding KodeToko}" FontFamily="OpenSansSemibold" FontSize="13" VerticalOptions="Center" />
-                                        <Label Grid.Column="1" Text="{Binding NamaToko}" FontSize="13" TextColor="{StaticResource TextBody}" VerticalOptions="Center" LineBreakMode="TailTruncation" />
-                                        <Label Grid.Column="2" Text="{Binding Alamat}" FontSize="13" TextColor="{StaticResource TextBody}" VerticalOptions="Center" LineBreakMode="TailTruncation" />
-                                        <Label Grid.Column="3" Text="{Binding RadiusMeter, StringFormat='{0:F0} m'}" FontSize="13" TextColor="{StaticResource TextBody}" VerticalOptions="Center" />
-                                        <HorizontalStackLayout Grid.Column="4" Spacing="6" VerticalOptions="Center">
-                                            <Button Text="Ubah"
-                                                    Style="{StaticResource SecondaryButton}"
-                                                    FontSize="11"
-                                                    HeightRequest="30"
-                                                    Padding="8,0"
-                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MasterDataViewModel}, Mode=FindAncestorBindingContext}, Path=UbahTokoCommand}"
-                                                    CommandParameter="{Binding .}" />
-                                            <Button Text="Hapus"
-                                                    Style="{StaticResource RejectButton}"
-                                                    FontSize="11"
-                                                    HeightRequest="30"
-                                                    Padding="8,0"
-                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MasterDataViewModel}, Mode=FindAncestorBindingContext}, Path=HapusTokoCommand}"
-                                                    CommandParameter="{Binding .}" />
-                                        </HorizontalStackLayout>
-                                    </Grid>
-                                </DataTemplate>
-                            </BindableLayout.ItemTemplate>
-                        </VerticalStackLayout>
+                        <controls:TabelDinamis Kolom="{Binding KolomToko}"
+                                                Baris="{Binding BarisToko}"
+                                                LebarAksi="150" />
 
                         <BoxView HeightRequest="1" BackgroundColor="#F3F4F6" Margin="0,8,0,0" />
                         <controls:PaginationBar Sumber="{Binding PaginasiToko}" Margin="0,6,0,0" />

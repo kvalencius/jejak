@@ -78,9 +78,15 @@ if ($row = $stmtHr->fetch()) {
     $hr = $row;
 }
 
-$lifetime = (int)($config['token_lifetime_hours'] ?? 24);
 $token = bin2hex(random_bytes(32));
-$expiresAt = date('Y-m-d H:i:s', strtotime('+' . $lifetime . ' hours'));
+
+// Token HR tidak kadaluarsa; token Sales tetap mengikuti token_lifetime_hours.
+if (strcasecmp((string)$user['role'], 'HR') === 0) {
+    $expiresAt = '9999-12-31 23:59:59';
+} else {
+    $lifetime = (int)($config['token_lifetime_hours'] ?? 24);
+    $expiresAt = date('Y-m-d H:i:s', strtotime('+' . $lifetime . ' hours'));
+}
 
 try {
     $pdo->beginTransaction();

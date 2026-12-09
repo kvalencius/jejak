@@ -5,6 +5,8 @@ using AbsensiSales.Core.Maps;
 using AbsensiSales.Core.Models;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.Maui;
+using Microsoft.Maui.Graphics;
 
 namespace AbsensiSales.HR.ViewModels;
 
@@ -36,8 +38,29 @@ public partial class MasterDataViewModel : ObservableObject
     public bool IsTabSales => IsSalesSelected;
     public bool IsTabToko => IsTokoSelected;
 
-    public ObservableCollection<SalesMasterItem> DaftarSales { get; } = new();
-    public ObservableCollection<Toko> DaftarToko { get; } = new();
+    // ---- Tabel dinamis ----
+
+    public IReadOnlyList<TabelKolom> KolomSales { get; } = new[]
+    {
+        new TabelKolom { Nama = string.Empty, Lebar = 36 },
+        new TabelKolom { Nama = "Sales", Lebar = 190 },
+        new TabelKolom { Nama = "NIP", Lebar = 120 },
+        new TabelKolom { Nama = "Wilayah", Lebar = 160 }
+    };
+
+    public IReadOnlyList<TabelKolom> KolomToko { get; } = new[]
+    {
+        new TabelKolom { Nama = "Kode", Lebar = 110 },
+        new TabelKolom { Nama = "Nama toko", Lebar = 180 },
+        new TabelKolom { Nama = "Alamat", Lebar = 240 },
+        new TabelKolom { Nama = "Radius", Lebar = 90, Rata = TextAlignment.End }
+    };
+
+    [ObservableProperty]
+    private IReadOnlyList<TabelBaris> _barisSales = Array.Empty<TabelBaris>();
+
+    [ObservableProperty]
+    private IReadOnlyList<TabelBaris> _barisToko = Array.Empty<TabelBaris>();
 
     [ObservableProperty]
     private string _jumlahSales = "0";
@@ -246,20 +269,115 @@ public partial class MasterDataViewModel : ObservableObject
 
     private void TampilkanSalesHalaman()
     {
-        DaftarSales.Clear();
+        var baris = new List<TabelBaris>();
         foreach (var item in PaginasiSales.Potong(_semuaSales))
         {
-            DaftarSales.Add(item);
+            baris.Add(new TabelBaris
+            {
+                Sel = new TabelSel[]
+                {
+                    new()
+                    {
+                        Jenis = TabelSelJenis.Avatar,
+                        Teks = item.Inisial,
+                        Lebar = 36,
+                        Warna = Color.FromArgb("#92400E"),
+                        FontFamily = "OpenSansSemibold",
+                        UkuranFont = 11
+                    },
+                    new()
+                    {
+                        Teks = item.Nama,
+                        Lebar = 190,
+                        FontFamily = "OpenSansSemibold"
+                    },
+                    new()
+                    {
+                        Teks = item.Nip,
+                        Lebar = 120
+                    },
+                    new()
+                    {
+                        Teks = item.Wilayah,
+                        Lebar = 160
+                    }
+                },
+                Aksi = new TabelAksi[]
+                {
+                    new()
+                    {
+                        Teks = "Ubah",
+                        Gaya = "SecondaryButton",
+                        Perintah = UbahSalesCommand,
+                        Parameter = item
+                    },
+                    new()
+                    {
+                        Teks = "Hapus",
+                        Gaya = "RejectButton",
+                        Perintah = HapusSalesCommand,
+                        Parameter = item
+                    }
+                }
+            });
         }
+
+        BarisSales = baris;
     }
 
     private void TampilkanTokoHalaman()
     {
-        DaftarToko.Clear();
+        var baris = new List<TabelBaris>();
         foreach (var item in PaginasiToko.Potong(_semuaToko))
         {
-            DaftarToko.Add(item);
+            baris.Add(new TabelBaris
+            {
+                Sel = new TabelSel[]
+                {
+                    new()
+                    {
+                        Teks = item.KodeToko,
+                        Lebar = 110,
+                        FontFamily = "OpenSansSemibold"
+                    },
+                    new()
+                    {
+                        Teks = item.NamaToko,
+                        Lebar = 180
+                    },
+                    new()
+                    {
+                        Teks = item.Alamat,
+                        Lebar = 240
+                    },
+                    new()
+                    {
+                        Teks = item.RadiusMeter.ToString("F0", CultureInfo.InvariantCulture) + " m",
+                        Lebar = 90,
+                        Rata = TextAlignment.End
+                    }
+                },
+                Aksi = new TabelAksi[]
+                {
+                    new()
+                    {
+                        Teks = "Ubah",
+                        Gaya = "SecondaryButton",
+                        Perintah = UbahTokoCommand,
+                        Parameter = item
+                    },
+                    new()
+                    {
+                        Teks = "Hapus",
+                        Gaya = "RejectButton",
+                        Perintah = HapusTokoCommand,
+                        Parameter = item
+                    }
+                }
+            });
         }
+
+        BarisToko = baris;
     }
 
     [RelayCommand]

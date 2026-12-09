@@ -18,8 +18,6 @@
         <ScrollView>
             <VerticalStackLayout Padding="20,20,20,24" Spacing="0">
 
-                <controls:BackButton Margin="0,0,0,12" />
-
                 <Label Text="Verifikasi data" Style="{StaticResource TitleLabel}" Margin="0,0,0,6" />
                 <Label Text="Periksa seluruh bukti kunjungan sebelum disimpan." Style="{StaticResource SubtitleLabel}" Margin="0,0,0,16" />
 
@@ -28,7 +26,7 @@
                     <VerticalStackLayout Spacing="10">
                         <Label Text="{Binding JudulGagal}" TextColor="{StaticResource Navy}" FontFamily="OpenSansSemibold" FontSize="14" />
                         <Label Text="{Binding PesanGagal}" TextColor="{StaticResource TextSecondary}" FontSize="12" />
-                        <Button Text="Kembali ke Pengisian Data Toko" Style="{StaticResource NavyButton}" Command="{Binding KembaliKeTokoCommand}" HeightRequest="46" />
+                        <Button Text="Coba simpan ulang" Style="{StaticResource NavyButton}" Command="{Binding CobaLagiCommand}" HeightRequest="46" />
                     </VerticalStackLayout>
                 </controls:SolidCard>
 
@@ -74,15 +72,23 @@
                         <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
                             <VerticalStackLayout Grid.Column="0" Spacing="4">
                                 <Border BackgroundColor="{StaticResource Navy}" StrokeThickness="0" StrokeShape="RoundRectangle 14" HeightRequest="90">
-                                    <Label Text="WAJAH" FontSize="24" TextColor="{StaticResource White}" FontFamily="OpenSansSemibold" HorizontalOptions="Center" VerticalOptions="Center" />
+                                    <Grid>
+                                        <Image Source="{Binding FotoWajahSource}" Aspect="AspectFill" IsVisible="{Binding AdaFotoWajah}" />
+                                        <Label Text="WAJAH" FontSize="24" TextColor="{StaticResource White}" FontFamily="OpenSansSemibold" HorizontalOptions="Center" VerticalOptions="Center"
+                                               IsVisible="{Binding AdaFotoWajah, Converter={StaticResource InvertedBoolConverter}}" />
+                                    </Grid>
                                 </Border>
                                 <Label Text="{Binding InfoWajah}" FontSize="10" TextColor="{StaticResource TextSecondary}" />
                             </VerticalStackLayout>
                             <VerticalStackLayout Grid.Column="1" Spacing="4">
                                 <Border BackgroundColor="{StaticResource Yellow}" StrokeThickness="0" StrokeShape="RoundRectangle 14" HeightRequest="90">
-                                    <Label Text="TOKO" FontSize="24" TextColor="{StaticResource Navy}" FontFamily="OpenSansSemibold" HorizontalOptions="Center" VerticalOptions="Center" />
+                                    <Grid>
+                                        <Image Source="{Binding FotoTokoSource}" Aspect="AspectFill" IsVisible="{Binding AdaFotoToko}" />
+                                        <Label Text="TOKO" FontSize="24" TextColor="{StaticResource Navy}" FontFamily="OpenSansSemibold" HorizontalOptions="Center" VerticalOptions="Center"
+                                               IsVisible="{Binding AdaFotoToko, Converter={StaticResource InvertedBoolConverter}}" />
+                                    </Grid>
                                 </Border>
-                                <Label Text="Foto toko - bukti kunjungan" FontSize="10" TextColor="{StaticResource TextSecondary}" />
+                                <Label Text="{Binding InfoFotoToko}" FontSize="10" TextColor="{StaticResource TextSecondary}" />
                             </VerticalStackLayout>
                         </Grid>
                     </VerticalStackLayout>

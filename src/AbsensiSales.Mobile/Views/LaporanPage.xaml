@@ -49,7 +49,7 @@
                             VerticalOptions="Center">
 
                             <Label
-                                Text="Jejak Sales"
+                                Text="Jejak"
                                 FontSize="16"
                                 FontFamily="InterBold"/>
 

@@ -20,4 +20,7 @@ public partial class VerifikasiWajahPage : ContentPage
         // sehingga status token diperiksa ulang otomatis.
         _viewModel.OnAppearing();
     }
+
+    // Absensi yang sudah dimulai harus diselesaikan; kembali tidak diizinkan.
+    protected override bool OnBackButtonPressed() => true;
 }

@@ -12,6 +12,7 @@ public partial class VerifikasiDataViewModel : ObservableObject
     private readonly ApiService _api;
     private readonly AbsensiFlowState _flow;
     private readonly NotificationService _notif;
+    private readonly AbsensiDraftService _draft;
     private bool _sudahDisimpan;
     private bool _sedangMenyimpan;
 
@@ -19,12 +20,14 @@ public partial class VerifikasiDataViewModel : ObservableObject
         SessionService session,
         ApiService api,
         AbsensiFlowState flow,
-        NotificationService notif)
+        NotificationService notif,
+        AbsensiDraftService draft)
     {
         _session = session;
         _api = api;
         _flow = flow;
         _notif = notif;
+        _draft = draft;
     }
 
     [ObservableProperty]
@@ -58,6 +61,21 @@ public partial class VerifikasiDataViewModel : ObservableObject
     private string _infoWajah = string.Empty;
 
     [ObservableProperty]
+    private string _infoFotoToko = "Foto toko - bukti kunjungan";
+
+    [ObservableProperty]
+    private ImageSource? _fotoWajahSource;
+
+    [ObservableProperty]
+    private bool _adaFotoWajah;
+
+    [ObservableProperty]
+    private ImageSource? _fotoTokoSource;
+
+    [ObservableProperty]
+    private bool _adaFotoToko;
+
+    [ObservableProperty]
     private bool _validasiGagal;
 
     [ObservableProperty]
@@ -80,6 +98,9 @@ public partial class VerifikasiDataViewModel : ObservableObject
             await _notif.ShowErrorAsync(PesanGagal);
             return;
         }
+
+        // Tampilkan bukti yang benar-benar diambil saat absensi berlangsung.
+        SiapkanBukti();
 
         // Validasi akhir sebelum dikirim ke backend.
         bool gpsOk = _flow.DalamRadius;
@@ -110,6 +131,28 @@ public partial class VerifikasiDataViewModel : ObservableObject
         finally
         {
             _sedangMenyimpan = false;
+        }
+    }
+
+    /// <summary>
+    /// Menyiapkan pratinjau foto wajah dan foto toko dari data yang tersimpan
+    /// di <see cref="AbsensiFlowState"/> (bukan placeholder).
+    /// </summary>
+    private void SiapkanBukti()
+    {
+        if (_flow.FotoWajah is { Length: > 0 } wajah)
+        {
+            FotoWajahSource = ImageSource.FromStream(() => new MemoryStream(wajah));
+            AdaFotoWajah = true;
+        }
+
+        if (_flow.FotoBukti is { Length: > 0 } toko)
+        {
+            FotoTokoSource = ImageSource.FromStream(() => new MemoryStream(toko));
+            AdaFotoToko = true;
+            InfoFotoToko = string.IsNullOrWhiteSpace(_flow.WaktuFoto)
+                ? "Foto toko - bukti kunjungan"
+                : $"Foto toko - {_flow.WaktuFoto}";
         }
     }
 
@@ -173,7 +216,12 @@ public partial class VerifikasiDataViewModel : ObservableObject
         InfoWaktu =
             $"Check-in {ApiMapper.Jam(data.WaktuCheckin)} WIB - "
             + $"status {ApiMapper.StatusKunjungan(data.StatusVerifikasi)}";
-        InfoWajah = $"Wajah cocok - kemiripan {_flow.SkorWajah:P0}";
+        InfoWajah = string.IsNullOrWhiteSpace(_flow.WaktuVerifikasiWajah)
+            ? $"Wajah cocok - kemiripan {_flow.SkorWajah:P0}"
+            : $"Wajah cocok - kemiripan {_flow.SkorWajah:P0}\n{_flow.WaktuVerifikasiWajah}";
+
+        // Kunjungan sudah tersimpan: draft tidak diperlukan lagi.
+        _draft.Hapus();
 
         await _notif.ShowSuccessAsync(
             data.DalamRadius == false
@@ -184,20 +232,34 @@ public partial class VerifikasiDataViewModel : ObservableObject
     [RelayCommand]
     private async Task AbsensiBerikutnyaAsync()
     {
+        _draft.Hapus();
         _flow.Reset();
         await Shell.Current.GoToAsync("//utama/absensi");
     }
 
+    /// <summary>Mencoba mengirim ulang kunjungan tanpa mengulang alur dari awal.</summary>
     [RelayCommand]
-    private async Task KembaliKeTokoAsync()
+    private async Task CobaLagiAsync()
     {
-        _flow.Reset();
-        await Shell.Current.GoToAsync("//utama/absensi");
+        if (_sedangMenyimpan)
+            return;
+
+        // State hilang (mis. halaman dibuka tanpa data): lanjutkan dari data toko.
+        if (_flow.TokoTerpilih is null)
+        {
+            await Shell.Current.GoToAsync("pengisian-toko");
+            return;
+        }
+
+        ValidasiGagal = false;
+        _sudahDisimpan = false;
+        OnAppearing();
     }
 
     [RelayCommand]
     private async Task LihatLaporanAsync()
     {
+        _draft.Hapus();
         _flow.Reset();
         await Shell.Current.GoToAsync("//utama/laporan");
     }

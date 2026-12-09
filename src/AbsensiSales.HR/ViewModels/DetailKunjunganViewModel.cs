@@ -1,5 +1,6 @@
 using AbsensiSales.Core.Api;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace AbsensiSales.HR.ViewModels;
 
@@ -72,6 +73,23 @@ public partial class DetailKunjunganViewModel : ObservableObject
 
     [ObservableProperty]
     private bool _adaError;
+
+    [ObservableProperty]
+    private bool _isPreviewFotoTerbuka;
+
+    [RelayCommand]
+    private void BukaPreviewFoto()
+    {
+        if (!AdaFoto || string.IsNullOrWhiteSpace(FotoUrl))
+        {
+            return;
+        }
+
+        IsPreviewFotoTerbuka = true;
+    }
+
+    [RelayCommand]
+    private void TutupPreviewFoto() => IsPreviewFotoTerbuka = false;
 
     public async Task MuatAsync()
     {

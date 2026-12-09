@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using AbsensiSales.Core.Api;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.Maui.Graphics;
 
 namespace AbsensiSales.HR.ViewModels;
 
@@ -18,7 +19,18 @@ public partial class MonitoringViewModel : ObservableObject
         Paginasi.Berubah += (_, _) => TampilkanHalaman();
     }
 
-    public ObservableCollection<SalesMonitorItem> DaftarSales { get; } = new();
+    // ---- Tabel dinamis ----
+
+    public IReadOnlyList<TabelKolom> KolomSales { get; } = new[]
+    {
+        new TabelKolom { Nama = string.Empty, Lebar = 38 },
+        new TabelKolom { Nama = "Sales", Lebar = 220 },
+        new TabelKolom { Nama = "Status", Lebar = 140 },
+        new TabelKolom { Nama = "Waktu", Lebar = 90 }
+    };
+
+    [ObservableProperty]
+    private IReadOnlyList<TabelBaris> _barisSales = Array.Empty<TabelBaris>();
 
     public Paginasi Paginasi { get; } = new(7);
 
@@ -169,10 +181,50 @@ public partial class MonitoringViewModel : ObservableObject
 
     private void TampilkanHalaman()
     {
-        DaftarSales.Clear();
+        var baris = new List<TabelBaris>();
+
         foreach (var item in Paginasi.Potong(_semuaSales))
         {
-            DaftarSales.Add(item);
+            baris.Add(new TabelBaris
+            {
+                Sel = new TabelSel[]
+                {
+                    new()
+                    {
+                        Jenis = TabelSelJenis.Avatar,
+                        Teks = item.Inisial,
+                        Lebar = 38,
+                        Warna = Color.FromArgb("#8A5A00"),
+                        WarnaLatar = Color.FromArgb("#FFF6D6"),
+                        FontFamily = "OpenSansSemibold",
+                        UkuranFont = 12
+                    },
+                    new()
+                    {
+                        Teks = item.Nama,
+                        SubTeks = $"{item.Nip} - {item.Wilayah}",
+                        Lebar = 220,
+                        FontFamily = "OpenSansSemibold"
+                    },
+                    new()
+                    {
+                        Jenis = TabelSelJenis.Badge,
+                        Teks = item.Status,
+                        Lebar = 140,
+                        Warna = TabelWarna.TeksStatus(item.Status),
+                        WarnaLatar = TabelWarna.LatarStatus(item.Status),
+                        FontFamily = "OpenSansSemibold",
+                        UkuranFont = 12
+                    },
+                    new()
+                    {
+                        Teks = item.Waktu,
+                        Lebar = 90
+                    }
+                }
+            });
         }
+
+        BarisSales = baris;
     }
 }

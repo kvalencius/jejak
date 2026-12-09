@@ -28,6 +28,7 @@ public partial class VerifikasiWajahViewModel : ObservableObject
     private readonly FaceService _face;
     private readonly AbsensiFlowState _flow;
     private readonly NotificationService _notif;
+    private readonly AbsensiDraftService _draft;
 
     private string? _token;
     private int _percobaan;
@@ -38,13 +39,15 @@ public partial class VerifikasiWajahViewModel : ObservableObject
         ApiService api,
         FaceService face,
         AbsensiFlowState flow,
-        NotificationService notif)
+        NotificationService notif,
+        AbsensiDraftService draft)
     {
         _session = session;
         _api = api;
         _face = face;
         _flow = flow;
         _notif = notif;
+        _draft = draft;
     }
 
     [ObservableProperty]
@@ -199,6 +202,9 @@ public partial class VerifikasiWajahViewModel : ObservableObject
 
                 _flow.SkorWajah = hasil.Skor;
                 _flow.WaktuVerifikasiWajah = DateTime.Now.ToString("dd MMM yyyy - HH.mm.ss 'WIB'");
+                // Simpan foto yang lolos verifikasi sebagai bukti pada layar verifikasi data.
+                _flow.FotoWajah = foto;
+                await _draft.SimpanAsync();
 
                 await _notif.ShowSuccessAsync("Wajah cocok.");
                 await Task.Delay(900);

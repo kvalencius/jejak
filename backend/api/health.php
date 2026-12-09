@@ -26,6 +26,8 @@ $tabelWajib = [
     'tbl_sales',
     'tbl_hr',
     'tbl_kunjungan',
+    'tbl_kunjungan_toko_baru',
+    'tbl_toko_baru_dikunjungi',
     'tbl_permohonan',
     'tbl_api_token',
 ];

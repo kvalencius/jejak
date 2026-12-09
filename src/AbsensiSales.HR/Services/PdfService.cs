@@ -116,7 +116,7 @@ public sealed class PdfService
             {
                 row.RelativeItem().Column(left =>
                 {
-                    left.Item().Text("Jejak Sales HR")
+                    left.Item().Text("Jejak")
                         .FontSize(20)
                         .Bold()
                         .FontColor(Colors.Black);
@@ -283,7 +283,7 @@ public sealed class PdfService
             .BorderColor(Colors.Grey.Lighten1)
             .PaddingTop(8)
             .AlignCenter()
-            .Text("Dokumen ini dihasilkan otomatis oleh Jejak Sales HR.")
+            .Text("Dokumen ini dihasilkan otomatis oleh Jejak.")
             .FontSize(8)
             .FontColor(Colors.Grey.Medium);
     }

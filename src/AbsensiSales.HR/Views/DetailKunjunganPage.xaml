@@ -8,6 +8,7 @@
     x:DataType="vm:DetailKunjunganViewModel"
     Title="Detail Kunjungan">
 
+    <Grid>
     <ScrollView>
         <VerticalStackLayout Padding="28,20" Spacing="0">
 
@@ -88,6 +89,9 @@
                         <Label Text="Foto toko" FontSize="12" TextColor="{StaticResource TextSecondary}" />
                         <Border BackgroundColor="{StaticResource NavySoft}" StrokeThickness="0" StrokeShape="RoundRectangle 10" HeightRequest="140"
                                 IsVisible="{Binding AdaFoto}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding BukaPreviewFotoCommand}" />
+                            </Border.GestureRecognizers>
                             <Image Source="{Binding FotoUrl}" Aspect="AspectFill" />
                         </Border>
                         <Border BackgroundColor="{StaticResource NavySoft}" StrokeThickness="0" StrokeShape="RoundRectangle 10" HeightRequest="140"
@@ -101,4 +105,31 @@
 
         </VerticalStackLayout>
     </ScrollView>
+
+    <!-- Overlay pratinjau foto -->
+    <Grid IsVisible="{Binding IsPreviewFotoTerbuka}" BackgroundColor="#B3000000">
+        <ScrollView Padding="40">
+            <controls:FloatingCard Style="{StaticResource Card}"
+                                    MaximumWidthRequest="920"
+                                    HorizontalOptions="Center"
+                                    VerticalOptions="Center">
+                <VerticalStackLayout Spacing="12">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <Label Grid.Column="0"
+                               Text="Foto bukti kunjungan"
+                               Style="{StaticResource SectionTitle}"
+                               VerticalOptions="Center" />
+                        <Button Grid.Column="1"
+                                Text="Tutup"
+                                Style="{StaticResource SecondaryButton}"
+                                Command="{Binding TutupPreviewFotoCommand}" />
+                    </Grid>
+                    <Border BackgroundColor="{StaticResource NavySoft}" StrokeThickness="0" StrokeShape="RoundRectangle 12" HeightRequest="600">
+                        <Image Source="{Binding FotoUrl}" Aspect="AspectFit" />
+                    </Border>
+                </VerticalStackLayout>
+            </controls:FloatingCard>
+        </ScrollView>
+    </Grid>
+    </Grid>
 </ContentPage>

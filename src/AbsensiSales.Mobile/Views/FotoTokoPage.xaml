@@ -18,8 +18,6 @@
         <ScrollView>
             <VerticalStackLayout Padding="20,20,20,24" Spacing="0">
 
-                <controls:BackButton Margin="0,0,0,12" />
-
                 <Label Text="Foto dengan toko" Style="{StaticResource TitleLabel}" Margin="0,0,0,6" />
                 <Label Text="{Binding LabelToko}" Style="{StaticResource SubtitleLabel}" Margin="0,0,0,16" />
 

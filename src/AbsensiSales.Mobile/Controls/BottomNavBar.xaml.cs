@@ -1,6 +1,3 @@
-using Shiny.Controls.Keyframe;
-using Shiny.Maui.Controls.Keyframe;
-
 namespace AbsensiSales.Mobile.Controls;
 
 /// <summary>
@@ -8,26 +5,24 @@ namespace AbsensiSales.Mobile.Controls;
 /// dan menentukan tab aktifnya, misal <c>ActiveTab="absensi"</c>.
 ///
 /// Penanda tab aktif adalah pil kuning tua yang menjulang sedikit ke atas
-/// seperti tab pembatas buku. Saat tab diganti, pil meluncur ke kiri/kanan
-/// mengikuti tab yang dipilih dan ikon tab tersebut memantul sekali.
-/// Animasi memakai Shiny.Maui.Controls.Keyframe.
+/// seperti tab pembatas buku. Pil langsung berpindah tanpa animasi supaya
+/// navbar tetap ringan dan tidak berkedip saat perpindahan tab.
 /// </summary>
 public partial class BottomNavBar : ContentView
 {
     public const string TabAbsensi = "absensi";
+    public const string TabTokoBaru = "toko-baru";
     public const string TabLaporan = "laporan";
     public const string TabProfil = "profil";
 
     private const double LebarPenandaMaks = 74;
     private const double LebarPenandaMin = 44;
-    private const int JumlahTab = 3;
-
-    private static readonly TimeSpan DurasiLuncur = TimeSpan.FromMilliseconds(300);
-    private static readonly TimeSpan DurasiPantul = TimeSpan.FromMilliseconds(440);
+    private const int JumlahTab = 4;
 
     private static readonly string[] RutePerTab =
     {
         "//utama/absensi",
+        "//utama/toko-baru",
         "//utama/laporan",
         "//utama/profil"
     };
@@ -38,13 +33,6 @@ public partial class BottomNavBar : ContentView
     /// </summary>
     private static int _tabAktif;
 
-    /// <summary>
-    /// Tab asal luncuran pil untuk navigasi terakhir. Hanya ditulis oleh pompa
-    /// navigasi, bukan oleh Appearing, supaya Appearing telat dari halaman
-    /// perantara tidak bisa membuat pil berhenti di tempat acak.
-    /// </summary>
-    private static int _asalLuncur = -1;
-
     // Shell tidak suka dua GoToAsync berjalan bersamaan (halaman bisa salah
     // atau kosong). Tap cepat dirapikan lewat satu antrean: hanya satu navigasi
     // berjalan, dan tap terbaru selalu menang.
@@ -52,11 +40,7 @@ public partial class BottomNavBar : ContentView
     private static bool _pompaJalan;
     private static int _tujuanTertunda = -1;
 
-    private Player? _pemutarLuncur;
-    private Player? _pemutarPantul;
-    private int _generasiAnimasi;
     private bool _geometriSiap;
-    private bool _sudahAnimasiUntukTampilanIni;
     private ContentPage? _halaman;
 
     public static readonly BindableProperty ActiveTabProperty = BindableProperty.Create(
@@ -86,8 +70,8 @@ public partial class BottomNavBar : ContentView
             return;
         }
 
-        // Ikuti Appearing halaman induk agar animasi tetap jalan ketika halaman
-        // yang sudah pernah dibuka ditampilkan kembali oleh Shell.
+        // Ikuti Appearing halaman induk agar penanda tetap akurat ketika
+        // halaman yang sudah pernah dibuka ditampilkan kembali oleh Shell.
         _halaman = CariHalamanInduk(this);
         if (_halaman is not null)
         {
@@ -117,8 +101,7 @@ public partial class BottomNavBar : ContentView
             _tabAktif = index;
         }
 
-        _sudahAnimasiUntukTampilanIni = false;
-        TampilkanTabAktif(index);
+        PosisikanPenanda(index);
     }
 
     private void OnItemsSizeChanged(object? sender, EventArgs e)
@@ -133,59 +116,33 @@ public partial class BottomNavBar : ContentView
         if (!_geometriSiap)
         {
             _geometriSiap = true;
-            TampilkanTabAktif(ActiveIndex);
-            return;
         }
 
-        // Lebar kolom berubah (mis. rotasi layar): posisikan ulang tanpa animasi.
-        HentikanAnimasi();
-        Indicator.TranslationX = XUntukIndex(ActiveIndex);
+        // Pasang ulang posisi saat lebar kolom berubah (mis. rotasi layar)
+        // maupun saat geometri baru siap.
+        PosisikanPenanda(ActiveIndex);
     }
 
-    /// <summary>
-    /// Menempatkan pil di tab aktif. Jika tab asal luncur berbeda, pil mulai
-    /// dari posisi tab asal lalu meluncur ke tab aktif dan ikonnya memantul.
-    /// </summary>
-    private void TampilkanTabAktif(int index)
+    /// <summary>Menempatkan pil tepat di tab aktif, tanpa animasi.</summary>
+    private void PosisikanPenanda(int index)
     {
-        if (!_geometriSiap || _sudahAnimasiUntukTampilanIni)
+        if (!_geometriSiap)
         {
             return;
         }
 
-        _sudahAnimasiUntukTampilanIni = true;
-
-        var asal = _asalLuncur;
-        _asalLuncur = -1;
-
-        if (asal < 0 || asal == index || asal >= JumlahTab)
-        {
-            HentikanAnimasi();
-            Indicator.TranslationX = XUntukIndex(index);
-            return;
-        }
-
-        Indicator.TranslationX = XUntukIndex(asal);
-        _ = LuncurDanPantulAsync(index, XUntukIndex(index));
+        Indicator.TranslationX = XUntukIndex(index);
     }
 
     private static int IndexDari(string? tab) => tab?.ToLowerInvariant() switch
     {
-        TabLaporan => 1,
-        TabProfil => 2,
+        TabTokoBaru => 1,
+        TabLaporan => 2,
+        TabProfil => 3,
         _ => 0
     };
 
     private int ActiveIndex => IndexDari(ActiveTab);
-
-    private View KontenPada(int index) => index switch
-    {
-        1 => LaporanContent,
-        2 => ProfilContent,
-        _ => AbsensiContent
-    };
-
-    private View[] KontenSemua() => new View[] { AbsensiContent, LaporanContent, ProfilContent };
 
     /// <summary>Lebar pil mengikuti lebar kolom, dibatasi agar tidak terlalu gemuk.</summary>
     private static double LebarPenanda(double lebarKolom) =>
@@ -201,120 +158,6 @@ public partial class BottomNavBar : ContentView
     {
         var lebarKolom = Items.Width / JumlahTab;
         Indicator.WidthRequest = LebarPenanda(lebarKolom);
-    }
-
-    private void HentikanAnimasi()
-    {
-        _generasiAnimasi++;
-
-        _pemutarLuncur?.Dispose();
-        _pemutarPantul?.Dispose();
-        _pemutarLuncur = null;
-        _pemutarPantul = null;
-
-        foreach (var konten in KontenSemua())
-        {
-            konten.Scale = 1;
-        }
-    }
-
-    private async Task LuncurDanPantulAsync(int index, double targetX)
-    {
-        var generasi = ++_generasiAnimasi;
-        var luncur = LuncurkanPenandaAsync(targetX, generasi);
-        var pantul = PantulkanKontenAsync(KontenPada(index), generasi);
-
-        await Task.WhenAll(luncur, pantul);
-    }
-
-    private async Task LuncurkanPenandaAsync(double targetX, int generasi)
-    {
-        _pemutarLuncur?.Dispose();
-
-        // Setiap penulisan posisi diperiksa terhadap generasi aktif. Player yang
-        // sudah digantikan bisa saja masih menulis satu frame terakhir; tanpa
-        // penjaga ini pil berhenti di posisi acak (navbar "mabuk").
-        var timeline = TimelineBuilder
-            .Create(DurasiLuncur)
-            .Animate(
-                Indicator,
-                (penanda, nilai) =>
-                {
-                    if (generasi == _generasiAnimasi)
-                    {
-                        penanda.TranslationX = nilai;
-                    }
-                },
-                track => track.FromCurrent(Easings.CubicOut).To(targetX))
-            .Build();
-
-        var pemutar = new Player(timeline, MauiClock.For(Indicator));
-        _pemutarLuncur = pemutar;
-
-        try
-        {
-            await pemutar.PlayAsync();
-        }
-        catch (Exception) when (generasi != _generasiAnimasi)
-        {
-            // Animasi ini digantikan animasi yang lebih baru; aman diabaikan.
-        }
-        finally
-        {
-            if (generasi == _generasiAnimasi)
-            {
-                Indicator.TranslationX = targetX;
-            }
-        }
-    }
-
-    private async Task PantulkanKontenAsync(View konten, int generasi)
-    {
-        _pemutarPantul?.Dispose();
-
-        foreach (var lain in KontenSemua())
-        {
-            if (!ReferenceEquals(lain, konten))
-            {
-                lain.Scale = 1;
-            }
-        }
-
-        var timeline = TimelineBuilder
-            .Create(DurasiPantul)
-            .Animate(
-                konten,
-                (target, nilai) =>
-                {
-                    if (generasi == _generasiAnimasi)
-                    {
-                        target.Scale = nilai;
-                    }
-                },
-                track => track
-                    .From(1)
-                    .Key(0.5, 1.16, Easings.Spring(0.35, 14))
-                    .To(1))
-            .Build();
-
-        var pemutar = new Player(timeline, MauiClock.For(konten));
-        _pemutarPantul = pemutar;
-
-        try
-        {
-            await pemutar.PlayAsync();
-        }
-        catch (Exception) when (generasi != _generasiAnimasi)
-        {
-            // Animasi ini digantikan animasi yang lebih baru; aman diabaikan.
-        }
-        finally
-        {
-            if (generasi == _generasiAnimasi)
-            {
-                konten.Scale = 1;
-            }
-        }
     }
 
     private static ContentPage? CariHalamanInduk(Element elemen)
@@ -392,10 +235,6 @@ public partial class BottomNavBar : ContentView
                     continue;
                 }
 
-                // Catat tab asal supaya halaman tujuan meluncur dari tab yang
-                // benar. Ditulis di sini (bukan dari Appearing) agar tidak bisa
-                // ditimpa peristiwa Appearing yang datang telat.
-                _asalLuncur = _tabAktif >= 0 && _tabAktif < JumlahTab ? _tabAktif : -1;
                 _tabAktif = tujuan;
 
                 try
@@ -408,7 +247,6 @@ public partial class BottomNavBar : ContentView
                     // aktif kembali ke halaman yang benar-benar tampil agar tap
                     // berikutnya tidak dianggap "sudah di tab itu".
                     _tabAktif = -1;
-                    _asalLuncur = -1;
                 }
             }
         }
@@ -424,9 +262,12 @@ public partial class BottomNavBar : ContentView
     private async void OnAbsensiTapped(object? sender, TappedEventArgs e) =>
         await PindahKeAsync(0);
 
-    private async void OnLaporanTapped(object? sender, TappedEventArgs e) =>
+    private async void OnTokoBaruTapped(object? sender, TappedEventArgs e) =>
         await PindahKeAsync(1);
 
-    private async void OnProfilTapped(object? sender, TappedEventArgs e) =>
+    private async void OnLaporanTapped(object? sender, TappedEventArgs e) =>
         await PindahKeAsync(2);
+
+    private async void OnProfilTapped(object? sender, TappedEventArgs e) =>
+        await PindahKeAsync(3);
 }

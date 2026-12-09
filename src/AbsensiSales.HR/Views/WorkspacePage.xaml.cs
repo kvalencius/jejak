@@ -80,6 +80,9 @@ public partial class WorkspacePage : ContentPage
             case ViewModels.HrPerizinanViewModel pvm:
                 _ = pvm.MuatAsync();
                 break;
+            case ViewModels.ApprovalTokoBaruViewModel tbvm:
+                _ = tbvm.MuatAsync();
+                break;
             case ViewModels.MonitoringViewModel mvm:
                 _ = mvm.MuatAsync();
                 break;
@@ -138,6 +141,13 @@ public partial class WorkspacePage : ContentPage
         OnNavigated(typeof(HrPerizinanPage), null);
     }
 
+    private void MenuTokoBaru_Tapped(object? sender, TappedEventArgs e)
+    {
+        LabelBreadcrumb.Text = "Kepegawaian / Approval kunjungan toko baru";
+        SorotMenu(ItemTokoBaru);
+        OnNavigated(typeof(ApprovalTokoBaruPage), null);
+    }
+
     private void MenuMaster_Tapped(object? sender, TappedEventArgs e)
     {
         LabelBreadcrumb.Text = "Kepegawaian / Data master";
@@ -186,7 +196,7 @@ public partial class WorkspacePage : ContentPage
         Color ikonNormal = (Color)warna["TextSecondary"];
         Color teksNormal = (Color)warna["TextPrimary"];
 
-        foreach (var item in new FloatingCard[] { ItemDashboard, ItemAbsensi, ItemLaporan, ItemApproval, ItemMaster, ItemPayroll, ItemPresensi })
+        foreach (var item in new FloatingCard[] { ItemDashboard, ItemAbsensi, ItemLaporan, ItemApproval, ItemTokoBaru, ItemMaster, ItemPayroll, ItemPresensi })
         {
             bool dipilih = ReferenceEquals(item, aktif);
 

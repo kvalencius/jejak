@@ -59,6 +59,33 @@
                     </BindableLayout.ItemTemplate>
                 </VerticalStackLayout>
 
+                <!-- Pagination: maksimal 5 permohonan per halaman -->
+                <Grid ColumnDefinitions="Auto,*,Auto"
+                      ColumnSpacing="10"
+                      Margin="0,16,0,0"
+                      IsVisible="{Binding AdaPaginasi}">
+                    <Button Grid.Column="0"
+                            Text="Sebelumnya"
+                            Style="{StaticResource SecondaryButton}"
+                            Command="{Binding HalamanSebelumnyaCommand}"
+                            IsEnabled="{Binding BisaHalamanSebelumnya}"
+                            HeightRequest="44"
+                            Padding="14,0" />
+                    <Label Grid.Column="1"
+                           Text="{Binding InfoHalaman}"
+                           FontSize="12"
+                           TextColor="{StaticResource TextSecondary}"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center" />
+                    <Button Grid.Column="2"
+                            Text="Berikutnya"
+                            Style="{StaticResource NavyButton}"
+                            Command="{Binding HalamanBerikutnyaCommand}"
+                            IsEnabled="{Binding BisaHalamanBerikutnya}"
+                            HeightRequest="44"
+                            Padding="14,0" />
+                </Grid>
+
                 <Button Text="+ Ajukan permohonan baru" Style="{StaticResource SecondaryButton}" Command="{Binding AjukanBaruCommand}" Margin="0,16,0,0" />
 
             </VerticalStackLayout>

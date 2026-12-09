@@ -23,9 +23,26 @@ public partial class PayrollViewModel : ObservableObject
         Paginasi.Berubah += (_, _) => TampilkanHalaman();
     }
 
-    public ObservableCollection<PayrollItem> DaftarGaji { get; } = new();
-    public ObservableCollection<PayrollColumn> KolomGaji { get; } = new();
     public ObservableCollection<KomponenGajiItem> DaftarKomponen { get; } = new();
+
+    // ---- Tabel dinamis ----
+
+    public IReadOnlyList<TabelKolom> KolomKomponen { get; } = new[]
+    {
+        new TabelKolom { Nama = "Komponen", Lebar = 190 },
+        new TabelKolom { Nama = "Jenis", Lebar = 110 },
+        new TabelKolom { Nama = "Tipe", Lebar = 160 },
+        new TabelKolom { Nama = "Nilai", Lebar = 120, Rata = TextAlignment.End }
+    };
+
+    [ObservableProperty]
+    private IReadOnlyList<TabelKolom> _kolomRekap = Array.Empty<TabelKolom>();
+
+    [ObservableProperty]
+    private IReadOnlyList<TabelBaris> _barisRekap = Array.Empty<TabelBaris>();
+
+    [ObservableProperty]
+    private IReadOnlyList<TabelBaris> _barisKomponen = Array.Empty<TabelBaris>();
 
     public Paginasi Paginasi { get; } = new(7);
 
@@ -140,7 +157,8 @@ public partial class PayrollViewModel : ObservableObject
             if (!hasil.Sukses || hasil.Data is null)
             {
                 _semuaGaji.Clear();
-                KolomGaji.Clear();
+                KolomRekap = Array.Empty<TabelKolom>();
+                BarisRekap = Array.Empty<TabelBaris>();
                 Paginasi.Atur(0, 1);
                 PesanError = hasil.Pesan;
                 AdaError = true;
@@ -258,22 +276,89 @@ public partial class PayrollViewModel : ObservableObject
                 Keterangan = komponen.Keterangan
             });
         }
+
+        BangunBarisKomponen();
+    }
+
+    private void BangunBarisKomponen()
+    {
+        var baris = new List<TabelBaris>();
+        foreach (var item in DaftarKomponen)
+        {
+            baris.Add(new TabelBaris
+            {
+                Sel = new TabelSel[]
+                {
+                    new()
+                    {
+                        Teks = item.Nama,
+                        SubTeks = item.Kode,
+                        Lebar = 190,
+                        FontFamily = "OpenSansSemibold"
+                    },
+                    new()
+                    {
+                        Teks = item.Jenis,
+                        Lebar = 110
+                    },
+                    new()
+                    {
+                        Teks = item.TipeLabel,
+                        Lebar = 160
+                    },
+                    new()
+                    {
+                        Teks = item.NilaiText,
+                        Lebar = 120,
+                        Rata = TextAlignment.End
+                    }
+                },
+                Aksi = new TabelAksi[]
+                {
+                    new()
+                    {
+                        Teks = "Ubah",
+                        Gaya = "SecondaryButton",
+                        UkuranFont = 10,
+                        Tinggi = 28,
+                        Perintah = UbahKomponenCommand,
+                        Parameter = item
+                    },
+                    new()
+                    {
+                        Teks = "Hapus",
+                        Gaya = "RejectButton",
+                        UkuranFont = 10,
+                        Tinggi = 28,
+                        Perintah = HapusKomponenCommand,
+                        Parameter = item
+                    }
+                }
+            });
+        }
+
+        BarisKomponen = baris;
     }
 
     private void BangunKolom(IEnumerable<KomponenGajiDto> komponen)
     {
-        KolomGaji.Clear();
-        KolomGaji.Add(new PayrollColumn { Nama = "Sales", Lebar = 190 });
+        var kolom = new List<TabelKolom>
+        {
+            new() { Nama = "Sales", Lebar = 190, Rata = TextAlignment.Start }
+        };
 
         foreach (var item in komponen.Where(k => k.Aktif).OrderBy(k => k.Urutan))
         {
-            KolomGaji.Add(new PayrollColumn
+            kolom.Add(new TabelKolom
             {
                 Nama = item.Nama,
                 Lebar = LebarKolom(item.Tipe),
                 Rata = TextAlignment.End
             });
         }
+
+        kolom.Add(new TabelKolom { Nama = "Total gaji", Lebar = 150, Rata = TextAlignment.End });
+        KolomRekap = kolom;
     }
 
     private static void BangunSel(PayrollItem payroll, IEnumerable<KomponenGajiDto> komponen)
@@ -710,10 +795,58 @@ public partial class PayrollViewModel : ObservableObject
 
     private void TampilkanHalaman()
     {
-        DaftarGaji.Clear();
+        var baris = new List<TabelBaris>();
+
         foreach (var item in Paginasi.Potong(_semuaGaji))
         {
-            DaftarGaji.Add(item);
+            var sel = new List<TabelSel>();
+            foreach (var payrollSel in item.Sel)
+            {
+                sel.Add(new TabelSel
+                {
+                    Teks = payrollSel.Teks,
+                    SubTeks = payrollSel.SubTeks,
+                    Lebar = payrollSel.Lebar,
+                    Rata = payrollSel.Rata,
+                    Warna = payrollSel.Warna,
+                    FontFamily = payrollSel.FontFamily,
+                    UkuranFont = payrollSel.UkuranFont
+                });
+            }
+
+            sel.Add(new TabelSel
+            {
+                Teks = item.TotalGajiText,
+                Lebar = 150,
+                Rata = TextAlignment.End,
+                FontFamily = "OpenSansSemibold",
+                UkuranFont = 13,
+                Warna = Color.FromArgb("#2B2319")
+            });
+
+            baris.Add(new TabelBaris
+            {
+                Sel = sel,
+                Aksi = new TabelAksi[]
+                {
+                    new()
+                    {
+                        Teks = "Edit",
+                        Gaya = "SecondaryButton",
+                        Perintah = EditNilaiKomponenCommand,
+                        Parameter = item
+                    },
+                    new()
+                    {
+                        Teks = "Cetak",
+                        Gaya = "SecondaryButton",
+                        Perintah = CetakSlipCommand,
+                        Parameter = item
+                    }
+                }
+            });
         }
+
+        BarisRekap = baris;
     }
 }

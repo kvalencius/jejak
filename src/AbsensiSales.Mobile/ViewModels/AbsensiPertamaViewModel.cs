@@ -22,6 +22,7 @@ public partial class AbsensiPertamaViewModel : ObservableObject
     private readonly NotificationService _notif;
     private readonly AbsensiFlowState _flow;
     private readonly PresensiStateService _presensi;
+    private readonly AbsensiDraftService _draft;
 
     private double _latitude;
     private double _longitude;
@@ -35,7 +36,8 @@ public partial class AbsensiPertamaViewModel : ObservableObject
         GpsService gps,
         NotificationService notif,
         AbsensiFlowState flowState,
-        PresensiStateService presensi)
+        PresensiStateService presensi,
+        AbsensiDraftService draft)
     {
         _session = session;
         _api = api;
@@ -43,6 +45,7 @@ public partial class AbsensiPertamaViewModel : ObservableObject
         _notif = notif;
         _flow = flowState;
         _presensi = presensi;
+        _draft = draft;
     }
 
     [ObservableProperty]
@@ -65,6 +68,13 @@ public partial class AbsensiPertamaViewModel : ObservableObject
 
     [ObservableProperty]
     private string _labelLokasi = "Lokasi perangkat";
+
+    /// <summary>True bila ada absensi yang belum selesai dan bisa dilanjutkan.</summary>
+    [ObservableProperty]
+    private bool _adaAbsensiTertunda;
+
+    [ObservableProperty]
+    private string _infoAbsensiTertunda = string.Empty;
 
     public WebViewSource? PetaUrl
     {
@@ -223,6 +233,7 @@ public partial class AbsensiPertamaViewModel : ObservableObject
         TerapkanPresensi(DateTime.Now);
 
         await MuatKunjunganHariIniAsync();
+        PeriksaDraft();
 
         // Simpan jam absensi pertama hari ini; jangan ditimpa saat kunjungan berikutnya.
         // Bila presensi aktif, jam clock in menjadi acuan absensi pertama.
@@ -317,6 +328,7 @@ public partial class AbsensiPertamaViewModel : ObservableObject
         await MuatPengaturanPresensiAsync();
         TerapkanPresensi(sekarang);
         await MuatKunjunganHariIniAsync();
+        PeriksaDraft();
     }
 
     private async void PerbaruiPeta(double lat, double lon, double akurasi)
@@ -391,6 +403,26 @@ public partial class AbsensiPertamaViewModel : ObservableObject
             ? "Belum absen"
             : $"Tercatat - pukul {ApiMapper.Jam(pertama.WaktuCheckin)}";
     }
+
+    /// <summary>Menampilkan tombol "lanjutkan" bila ada absensi yang belum selesai.</summary>
+    private void PeriksaDraft()
+    {
+        var info = _draft.Info();
+        AdaAbsensiTertunda = info is not null;
+        InfoAbsensiTertunda = info is null
+            ? string.Empty
+            : string.IsNullOrWhiteSpace(info.NamaToko)
+                ? "Ada absensi yang belum selesai."
+                : $"{info.NamaToko} - lanjutkan dari {LabelLangkah(info.Langkah)}.";
+    }
+
+    private static string LabelLangkah(string langkah) => langkah switch
+    {
+        "pengisian-toko" => "pengisian data toko",
+        "verifikasi-wajah" => "verifikasi wajah",
+        "foto-toko" => "foto bersama toko",
+        _ => "langkah terakhir"
+    };
 
     private async Task MuatPengaturanPresensiAsync()
     {
@@ -544,11 +576,34 @@ public partial class AbsensiPertamaViewModel : ObservableObject
         GpsSiap = true;
         await PerbaruiLokasiAsync(lokasi);
 
+        // Mulai kunjungan baru: buang sisa data / draft kunjungan sebelumnya.
+        _draft.Hapus();
+        _flow.Reset();
+
         _flow.NomorAbsensi = NomorAbsensi;
         _flow.Tanggal = _session.TanggalHariIni;
         _flow.Latitude = lokasi.Latitude;
         _flow.Longitude = lokasi.Longitude;
+        _flow.AbsensiBerjalan = true;
+        AdaAbsensiTertunda = false;
 
         await Shell.Current.GoToAsync("pengisian-toko");
+    }
+
+    /// <summary>Melanjutkan absensi terakhir yang belum selesai tanpa mengulang dari awal.</summary>
+    [RelayCommand]
+    private async Task LanjutkanAbsensiAsync()
+    {
+        if (!await _draft.MuatAsync())
+        {
+            await _notif.ShowErrorAsync("Absensi yang tertunda tidak ditemukan.");
+            PeriksaDraft();
+            return;
+        }
+
+        var langkah = _draft.LangkahSaatIni();
+        _flow.AbsensiBerjalan = true;
+        AdaAbsensiTertunda = false;
+        await Shell.Current.GoToAsync(langkah);
     }
 }

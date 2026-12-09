@@ -4,7 +4,7 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:controls="clr-namespace:AbsensiSales.HR.Controls"
-    Title="Jejak Sales HR"
+    Title="Jejak"
     BackgroundColor="{StaticResource Background}"
     Shell.NavBarIsVisible="False">
 
@@ -25,7 +25,7 @@
                         <Image Source="logo_jejak.png" WidthRequest="22" HeightRequest="22" Aspect="AspectFit" HorizontalOptions="Center" VerticalOptions="Center" />
                     </Border>
                     <VerticalStackLayout Spacing="0" VerticalOptions="Center">
-                        <Label Text="Jejak Sales" TextColor="{StaticResource TextPrimary}" FontSize="17" FontFamily="OpenSansSemibold" />
+                        <Label Text="Jejak" TextColor="{StaticResource TextPrimary}" FontSize="17" FontFamily="OpenSansSemibold" />
                         <Label Text="HR Admin Panel" TextColor="{StaticResource TextSecondary}" FontSize="11" />
                     </VerticalStackLayout>
                 </HorizontalStackLayout>
@@ -75,6 +75,16 @@
                             </HorizontalStackLayout>
                             <controls:FloatingCard.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="MenuApproval_Tapped" />
+                            </controls:FloatingCard.GestureRecognizers>
+                        </controls:FloatingCard>
+
+                        <controls:FloatingCard x:Name="ItemTokoBaru" Style="{StaticResource MenuItem}">
+                            <HorizontalStackLayout Spacing="12">
+                                <Label x:Name="IkonTokoBaru" Text="&#xe8d1;" Style="{StaticResource MenuIcon}" />
+                                <Label x:Name="LabelTokoBaru" Text="Toko baru" TextColor="{StaticResource TextPrimary}" FontSize="14" VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                            <controls:FloatingCard.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="MenuTokoBaru_Tapped" />
                             </controls:FloatingCard.GestureRecognizers>
                         </controls:FloatingCard>
 

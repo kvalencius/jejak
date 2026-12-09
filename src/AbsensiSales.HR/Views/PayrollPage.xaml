@@ -105,83 +105,9 @@
                             <Label Grid.Column="1" Text="Geser ke samping untuk kolom lain" FontSize="11" TextColor="{StaticResource TextSecondary}" VerticalOptions="Center" />
                         </Grid>
 
-                        <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Always">
-                            <VerticalStackLayout Spacing="0">
-
-                                <Border BackgroundColor="{StaticResource SurfaceAlt}" StrokeThickness="0" StrokeShape="RoundRectangle 8" Padding="0">
-                                    <HorizontalStackLayout Spacing="0">
-                                        <HorizontalStackLayout BindableLayout.ItemsSource="{Binding KolomGaji}" Spacing="0">
-                                            <BindableLayout.ItemTemplate>
-                                                <DataTemplate x:DataType="vm:PayrollColumn">
-                                                    <Label Text="{Binding Nama}"
-                                                           WidthRequest="{Binding Lebar}"
-                                                           Style="{StaticResource TableHeader}"
-                                                           HorizontalTextAlignment="{Binding Rata}" />
-                                                </DataTemplate>
-                                            </BindableLayout.ItemTemplate>
-                                        </HorizontalStackLayout>
-                                        <Label Text="Total gaji" WidthRequest="150" Style="{StaticResource TableHeader}" HorizontalTextAlignment="End" />
-                                        <Label Text="Aksi" WidthRequest="170" Style="{StaticResource TableHeader}" />
-                                    </HorizontalStackLayout>
-                                </Border>
-
-                                <VerticalStackLayout BindableLayout.ItemsSource="{Binding DaftarGaji}" Spacing="0">
-                                    <BindableLayout.ItemTemplate>
-                                        <DataTemplate x:DataType="vm:PayrollItem">
-                                            <HorizontalStackLayout Spacing="0" Padding="0">
-
-                                                <HorizontalStackLayout BindableLayout.ItemsSource="{Binding Sel}" Spacing="0">
-                                                    <BindableLayout.ItemTemplate>
-                                                        <DataTemplate x:DataType="vm:PayrollCell">
-                                                            <VerticalStackLayout WidthRequest="{Binding Lebar}" Padding="8,8" Spacing="1">
-                                                                <Label Text="{Binding Teks}"
-                                                                       FontFamily="{Binding FontFamily}"
-                                                                       FontSize="{Binding UkuranFont}"
-                                                                       TextColor="{Binding Warna}"
-                                                                       HorizontalTextAlignment="{Binding Rata}"
-                                                                       LineBreakMode="NoWrap" />
-                                                                <Label Text="{Binding SubTeks}"
-                                                                       IsVisible="{Binding AdaSubTeks}"
-                                                                       FontSize="10"
-                                                                       TextColor="{StaticResource TextSecondary}"
-                                                                       HorizontalTextAlignment="{Binding Rata}"
-                                                                       LineBreakMode="NoWrap" />
-                                                            </VerticalStackLayout>
-                                                        </DataTemplate>
-                                                    </BindableLayout.ItemTemplate>
-                                                </HorizontalStackLayout>
-
-                                                <Label Text="{Binding TotalGajiText}"
-                                                       WidthRequest="150"
-                                                       Padding="8,8"
-                                                       FontFamily="OpenSansSemibold"
-                                                       FontSize="13"
-                                                       TextColor="{StaticResource TextPrimary}"
-                                                       HorizontalTextAlignment="End"
-                                                       VerticalOptions="Center" />
-
-                                                <HorizontalStackLayout WidthRequest="170" Padding="8,8" Spacing="6" VerticalOptions="Center">
-                                                    <Button Text="Edit"
-                                                            Style="{StaticResource SecondaryButton}"
-                                                            FontSize="11"
-                                                            HeightRequest="30"
-                                                            Padding="8,0"
-                                                            Clicked="OnEditKomponenClicked" />
-                                                    <Button Text="Cetak"
-                                                            Style="{StaticResource SecondaryButton}"
-                                                            FontSize="11"
-                                                            HeightRequest="30"
-                                                            Padding="8,0"
-                                                            Clicked="OnCetakClicked" />
-                                                </HorizontalStackLayout>
-
-                                            </HorizontalStackLayout>
-                                        </DataTemplate>
-                                    </BindableLayout.ItemTemplate>
-                                </VerticalStackLayout>
-
-                            </VerticalStackLayout>
-                        </ScrollView>
+                        <controls:TabelDinamis Kolom="{Binding KolomRekap}"
+                                                Baris="{Binding BarisRekap}"
+                                                LebarAksi="170" />
 
                         <BoxView HeightRequest="1" BackgroundColor="#F3F4F6" Margin="0,8,0,0" />
                         <controls:PaginationBar Sumber="{Binding Paginasi}" Margin="0,6,0,0" />
@@ -203,45 +129,9 @@
                                     HeightRequest="36" />
                         </Grid>
 
-                        <Border BackgroundColor="{StaticResource SurfaceAlt}" StrokeThickness="0" StrokeShape="RoundRectangle 8" Padding="0">
-                            <Grid ColumnDefinitions="1.4*,0.9*,1.2*,1*,90" ColumnSpacing="8" Padding="8,0">
-                                <Label Grid.Column="0" Text="Komponen" Style="{StaticResource TableHeader}" />
-                                <Label Grid.Column="1" Text="Jenis" Style="{StaticResource TableHeader}" />
-                                <Label Grid.Column="2" Text="Tipe" Style="{StaticResource TableHeader}" />
-                                <Label Grid.Column="3" Text="Nilai" Style="{StaticResource TableHeader}" />
-                                <Label Grid.Column="4" Text="Aksi" Style="{StaticResource TableHeader}" />
-                            </Grid>
-                        </Border>
-
-                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding DaftarKomponen}" Spacing="0">
-                            <BindableLayout.ItemTemplate>
-                                <DataTemplate x:DataType="vm:KomponenGajiItem">
-                                    <Grid ColumnDefinitions="1.4*,0.9*,1.2*,1*,90" ColumnSpacing="8" Padding="8,8">
-                                        <VerticalStackLayout Grid.Column="0" Spacing="1">
-                                            <Label Text="{Binding Nama}" FontFamily="OpenSansSemibold" FontSize="13" />
-                                            <Label Text="{Binding Kode}" FontSize="10" TextColor="{StaticResource TextSecondary}" />
-                                        </VerticalStackLayout>
-                                        <Label Grid.Column="1" Text="{Binding Jenis}" FontSize="12" TextColor="{StaticResource TextBody}" VerticalOptions="Center" />
-                                        <Label Grid.Column="2" Text="{Binding TipeLabel}" FontSize="12" TextColor="{StaticResource TextBody}" VerticalOptions="Center" LineBreakMode="TailTruncation" />
-                                        <Label Grid.Column="3" Text="{Binding NilaiText}" FontSize="12" TextColor="{StaticResource TextBody}" VerticalOptions="Center" />
-                                        <HorizontalStackLayout Grid.Column="4" Spacing="4" VerticalOptions="Center">
-                                            <Button Text="Ubah"
-                                                    Style="{StaticResource SecondaryButton}"
-                                                    FontSize="10"
-                                                    HeightRequest="28"
-                                                    Padding="6,0"
-                                                    Clicked="OnUbahKomponenClicked" />
-                                            <Button Text="Hapus"
-                                                    Style="{StaticResource RejectButton}"
-                                                    FontSize="10"
-                                                    HeightRequest="28"
-                                                    Padding="6,0"
-                                                    Clicked="OnHapusKomponenClicked" />
-                                        </HorizontalStackLayout>
-                                    </Grid>
-                                </DataTemplate>
-                            </BindableLayout.ItemTemplate>
-                        </VerticalStackLayout>
+                        <controls:TabelDinamis Kolom="{Binding KolomKomponen}"
+                                                Baris="{Binding BarisKomponen}"
+                                                LebarAksi="130" />
 
                         <Label Text="Tipe: Nominal tetap/bulan, Per_hari (hari masuk), Per_kunjungan (kunjungan valid), Persen_gaji_pokok, Potongan_izin (gaji pokok/22 x hari izin). Sumber menentukan quantity otomatis; Manual = 1x/bulan."
                                Style="{StaticResource FormHint}" />

@@ -8,11 +8,16 @@ public partial class FotoTokoViewModel : ObservableObject
 {
     private readonly AbsensiFlowState _flow;
     private readonly NotificationService _notif;
+    private readonly AbsensiDraftService _draft;
 
-    public FotoTokoViewModel(AbsensiFlowState flow, NotificationService notif)
+    public FotoTokoViewModel(
+        AbsensiFlowState flow,
+        NotificationService notif,
+        AbsensiDraftService draft)
     {
         _flow = flow;
         _notif = notif;
+        _draft = draft;
     }
 
     [ObservableProperty]
@@ -87,6 +92,7 @@ public partial class FotoTokoViewModel : ObservableObject
         FotoSiap = true;
         PerbaruiPratinjau();
 
+        await _draft.SimpanAsync();
         await _notif.ShowSuccessAsync("Foto bukti kunjungan siap.");
     }
 

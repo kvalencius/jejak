@@ -84,51 +84,12 @@
                         <Label Grid.Column="1" Text="{Binding UpdatePada, StringFormat='Update {0}'}" FontSize="12" TextColor="{StaticResource TextSecondary}" VerticalOptions="Center" />
                     </Grid>
 
-                    <!-- Header tabel dengan sudut membulat -->
-                    <Border BackgroundColor="{StaticResource SurfaceAlt}" StrokeThickness="0" StrokeShape="RoundRectangle 10" Padding="10,6">
-                        <Grid ColumnDefinitions="42,*,140,90" ColumnSpacing="10">
-                            <Label Grid.Column="1" Text="Sales" Style="{StaticResource TableHeader}" />
-                            <Label Grid.Column="2" Text="Status" Style="{StaticResource TableHeader}" />
-                            <Label Grid.Column="3" Text="Waktu" Style="{StaticResource TableHeader}" />
-                        </Grid>
-                    </Border>
+                    <!-- Tabel dinamis -->
+                    <controls:TabelDinamis Kolom="{Binding KolomSales}"
+                                            Baris="{Binding BarisSales}" />
 
-                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding DaftarSales}" Spacing="0">
-                        <BindableLayout.ItemTemplate>
-                            <DataTemplate x:DataType="vm:SalesMonitorItem">
-                                <VerticalStackLayout Spacing="0">
-                                    <Grid ColumnDefinitions="42,*,140,90" ColumnSpacing="10" Padding="10,12">
-                                        <Border Grid.Column="0" BackgroundColor="{StaticResource InfoBg}" StrokeThickness="0" StrokeShape="RoundRectangle 19" WidthRequest="38" HeightRequest="38" VerticalOptions="Center">
-                                            <Label Text="{Binding Inisial}" TextColor="{StaticResource PrimaryDark}" FontFamily="OpenSansSemibold" FontSize="12" HorizontalOptions="Center" VerticalOptions="Center" />
-                                        </Border>
-                                        <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">
-                                            <Label Text="{Binding Nama}" FontFamily="OpenSansSemibold" FontSize="13.5" />
-                                            <Label Text="{Binding Nip, StringFormat='NIP {0}'}" FontSize="11" TextColor="{StaticResource TextSecondary}" />
-                                            <Label Text="{Binding Wilayah}" FontSize="11" TextColor="{StaticResource TextSecondary}" />
-                                        </VerticalStackLayout>
-                                        <Border Grid.Column="2"
-                                                BackgroundColor="{Binding Status, Converter={StaticResource StatusPermohonanToBackgroundConverter}}"
-                                                StrokeThickness="0"
-                                                StrokeShape="RoundRectangle 10"
-                                                Padding="10,5"
-                                                HorizontalOptions="Start"
-                                                VerticalOptions="Center">
-                                            <HorizontalStackLayout Spacing="6">
-                                                <Border Style="{StaticResource StatusDot}"
-                                                        BackgroundColor="{Binding Status, Converter={StaticResource StatusPermohonanToColorConverter}}" />
-                                                <Label Text="{Binding Status}"
-                                                       TextColor="{Binding Status, Converter={StaticResource StatusPermohonanToColorConverter}}"
-                                                       FontFamily="OpenSansSemibold"
-                                                       FontSize="12" />
-                                            </HorizontalStackLayout>
-                                        </Border>
-                                        <Label Grid.Column="3" Text="{Binding Waktu}" Style="{StaticResource TableCell}" />
-                                    </Grid>
-                                    <BoxView HeightRequest="1" Color="{StaticResource BorderSoft}" />
-                                </VerticalStackLayout>
-                            </DataTemplate>
-                        </BindableLayout.ItemTemplate>
-                    </VerticalStackLayout>
+                    <BoxView HeightRequest="1" BackgroundColor="#F3F4F6" Margin="0,8,0,0" />
+                    <controls:PaginationBar Sumber="{Binding Paginasi}" Margin="0,6,0,0" />
                 </VerticalStackLayout>
             </controls:FloatingCard>
 

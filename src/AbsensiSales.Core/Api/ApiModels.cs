@@ -429,6 +429,103 @@ public sealed class KunjunganDto
 }
 
 /* ============================================================
+ * kunjungan_toko_baru.php
+ * ============================================================ */
+public sealed class KunjunganTokoBaruDto
+{
+    [JsonPropertyName("id_kunjungan_baru")]
+    public int IdKunjunganBaru { get; set; }
+
+    [JsonPropertyName("id_sales")]
+    public int IdSales { get; set; }
+
+    [JsonPropertyName("nomor_sales")]
+    public string? NomorSales { get; set; }
+
+    [JsonPropertyName("nama_sales")]
+    public string? NamaSales { get; set; }
+
+    [JsonPropertyName("nama_toko")]
+    public string NamaToko { get; set; } = string.Empty;
+
+    [JsonPropertyName("nama_pemilik")]
+    public string? NamaPemilik { get; set; }
+
+    [JsonPropertyName("alamat")]
+    public string? Alamat { get; set; }
+
+    [JsonPropertyName("hasil_kunjungan")]
+    public string? HasilKunjungan { get; set; }
+
+    [JsonPropertyName("catatan")]
+    public string? Catatan { get; set; }
+
+    [JsonPropertyName("foto_bukti")]
+    public string? FotoBukti { get; set; }
+
+    [JsonPropertyName("skor_wajah")]
+    public double? SkorWajah { get; set; }
+
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = "Pending";
+
+    [JsonPropertyName("id_hr_approver")]
+    public int? IdHrApprover { get; set; }
+
+    [JsonPropertyName("catatan_hr")]
+    public string? CatatanHr { get; set; }
+
+    [JsonPropertyName("waktu_kunjungan")]
+    public string? WaktuKunjungan { get; set; }
+
+    [JsonPropertyName("direview_pada")]
+    public string? DireviewPada { get; set; }
+
+    [JsonPropertyName("created_at")]
+    public string? CreatedAt { get; set; }
+}
+
+public sealed class KunjunganTokoBaruRequest
+{
+    [JsonPropertyName("action")]
+    public string Action { get; set; } = "create";
+
+    [JsonPropertyName("nama_toko")]
+    public string NamaToko { get; set; } = string.Empty;
+
+    [JsonPropertyName("nama_pemilik")]
+    public string? NamaPemilik { get; set; }
+
+    [JsonPropertyName("alamat")]
+    public string Alamat { get; set; } = string.Empty;
+
+    [JsonPropertyName("hasil_kunjungan")]
+    public string HasilKunjungan { get; set; } = string.Empty;
+
+    [JsonPropertyName("catatan")]
+    public string? Catatan { get; set; }
+
+    [JsonPropertyName("foto_bukti")]
+    public string? FotoBukti { get; set; }
+
+    [JsonPropertyName("skor_wajah")]
+    public double? SkorWajah { get; set; }
+}
+
+public sealed class PersetujuanKunjunganTokoBaruRequest
+{
+    /// <summary>"approve" atau "reject".</summary>
+    [JsonPropertyName("action")]
+    public string Action { get; set; } = "approve";
+
+    [JsonPropertyName("id_kunjungan_baru")]
+    public int IdKunjunganBaru { get; set; }
+
+    [JsonPropertyName("catatan")]
+    public string? Catatan { get; set; }
+}
+
+/* ============================================================
  * permohonan.php
  * ============================================================ */
 public sealed class PermohonanRequest

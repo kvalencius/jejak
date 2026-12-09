@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="AbsensiSales.Mobile.Views.FormKunjunganTokoBaruPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:AbsensiSales.Mobile.Controls"
+    xmlns:vm="clr-namespace:AbsensiSales.Mobile.ViewModels"
+    x:DataType="vm:FormKunjunganTokoBaruViewModel"
+    Title="Kunjungan Toko Baru"
+    Shell.NavBarIsVisible="False"
+    Shell.TabBarIsVisible="False">
+
+    <Shell.BackButtonBehavior>
+        <BackButtonBehavior IsVisible="False" />
+    </Shell.BackButtonBehavior>
+
+    <Grid>
+        <ScrollView>
+            <VerticalStackLayout Padding="20,20,20,24" Spacing="0">
+
+                <controls:BackButton Margin="0,0,0,12" />
+
+                <Label Text="Catat kunjungan toko baru" Style="{StaticResource TitleLabel}" Margin="0,0,0,6" />
+                <Label Text="Isi data toko tanpa koordinat, verifikasi wajah, lalu ambil foto bersama toko."
+                       Style="{StaticResource SubtitleLabel}"
+                       Margin="0,0,0,16" />
+
+                <!-- Data toko -->
+                <controls:SolidCard Tone="White" Margin="0,0,0,14">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="Data toko" Style="{StaticResource SectionTitle}" />
+
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Nama toko *" FontSize="11" TextColor="{StaticResource TextSecondary}" />
+                            <Border Style="{StaticResource FieldBorder}">
+                                <Entry Text="{Binding NamaToko}" Placeholder="Contoh: Toko Sumber Rejeki" AutomationId="EntryNamaTokoBaru" />
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Nama pemilik" FontSize="11" TextColor="{StaticResource TextSecondary}" />
+                            <Border Style="{StaticResource FieldBorder}">
+                                <Entry Text="{Binding NamaPemilik}" Placeholder="Nama pemilik toko" AutomationId="EntryNamaPemilik" />
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Alamat toko *" FontSize="11" TextColor="{StaticResource TextSecondary}" />
+                            <Border Style="{StaticResource FieldBorder}" Padding="12,8">
+                                <Editor Text="{Binding Alamat}"
+                                        Placeholder="Alamat lengkap toko (tanpa latitude/longitude)"
+                                        AutoSize="TextChanges"
+                                        MinimumHeightRequest="70"
+                                        AutomationId="EditorAlamatToko" />
+                            </Border>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </controls:SolidCard>
+
+                <!-- Hasil kunjungan -->
+                <controls:SolidCard Tone="White" Margin="0,0,0,14">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="Hasil kunjungan" Style="{StaticResource SectionTitle}" />
+
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Apa yang dilakukan di toko? *" FontSize="11" TextColor="{StaticResource TextSecondary}" />
+                            <Border Style="{StaticResource FieldBorder}" Padding="8,0">
+                                <Picker ItemsSource="{Binding PilihanHasil}"
+                                        SelectedItem="{Binding HasilKunjungan}"
+                                        BackgroundColor="Transparent"
+                                        AutomationId="PickerHasilKunjungan" />
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="4" IsVisible="{Binding HasilLainnyaTerpilih}">
+                            <Label Text="Tulis hasil kunjungan *" FontSize="11" TextColor="{StaticResource TextSecondary}" />
+                            <Border Style="{StaticResource FieldBorder}">
+                                <Entry Text="{Binding HasilLainnya}" Placeholder="Contoh: negosiasi harga" AutomationId="EntryHasilLainnya" />
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Catatan (opsional)" FontSize="11" TextColor="{StaticResource TextSecondary}" />
+                            <Border Style="{StaticResource FieldBorder}" Padding="12,8">
+                                <Editor Text="{Binding Catatan}"
+                                        Placeholder="Catatan tambahan kunjungan"
+                                        AutoSize="TextChanges"
+                                        MinimumHeightRequest="60" />
+                            </Border>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </controls:SolidCard>
+
+                <!-- Verifikasi wajah -->
+                <controls:SolidCard Tone="White" Margin="0,0,0,14">
+                    <VerticalStackLayout Spacing="10">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Grid.Column="0" Text="Verifikasi wajah" Style="{StaticResource SectionTitle}" VerticalOptions="Center" />
+                            <Label Grid.Column="1" Text="Terverifikasi" Style="{StaticResource BadgeSuccess}" IsVisible="{Binding Terverifikasi}" />
+                        </Grid>
+
+                        <Label Text="{Binding JudulWajah}" FontFamily="OpenSansSemibold" FontSize="14" />
+                        <Label Text="{Binding PesanWajah}" Style="{StaticResource SubtitleLabel}" />
+                        <Label Text="{Binding LabelSkor}" FontSize="11" TextColor="{StaticResource TextSecondary}" />
+
+                        <Button Text="Pindai wajah"
+                                Style="{StaticResource SecondaryButton}"
+                                Command="{Binding PindaiCommand}"
+                                IsEnabled="{Binding BisaPindai}"
+                                IsVisible="{Binding PerluDaftar, Converter={StaticResource InvertedBoolConverter}}"
+                                AutomationId="ButtonPindaiWajahTokoBaru" />
+
+                        <Button Text="Daftarkan wajah dulu"
+                                Style="{StaticResource NavyButton}"
+                                Command="{Binding DaftarWajahCommand}"
+                                IsVisible="{Binding PerluDaftar}"
+                                AutomationId="ButtonDaftarWajahTokoBaru" />
+                    </VerticalStackLayout>
+                </controls:SolidCard>
+
+                <!-- Foto bersama toko -->
+                <controls:SolidCard Tone="White" Margin="0,0,0,14">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Foto bersama toko *" Style="{StaticResource SectionTitle}" />
+
+                        <Border Padding="0" HeightRequest="220" StrokeThickness="0" StrokeShape="RoundRectangle 16">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#3B3B3B" Offset="0" />
+                                    <GradientStop Color="#D6D6D6" Offset="1" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Grid>
+                                <Label Text="Belum ada foto"
+                                       TextColor="{StaticResource White}"
+                                       FontFamily="OpenSansSemibold"
+                                       FontSize="14"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center"
+                                       IsVisible="{Binding AdaFoto, Converter={StaticResource InvertedBoolConverter}}" />
+                                <Image Source="{Binding PratinjauFoto}" Aspect="AspectFill" IsVisible="{Binding AdaFoto}" />
+                            </Grid>
+                        </Border>
+
+                        <Button Text="Ambil foto bersama toko"
+                                Style="{StaticResource SecondaryButton}"
+                                Command="{Binding AmbilFotoCommand}"
+                                AutomationId="ButtonAmbilFotoTokoBaru" />
+                    </VerticalStackLayout>
+                </controls:SolidCard>
+
+                <Label Text="* Wajib diisi. Kunjungan toko baru akan ditinjau HR sebelum masuk data toko baru dikunjungi."
+                       Style="{StaticResource SubtitleLabel}"
+                       Margin="0,0,0,14" />
+
+                <Button Text="Kirim kunjungan"
+                        Style="{StaticResource PrimaryButton}"
+                        Command="{Binding KirimCommand}"
+                        AutomationId="ButtonKirimTokoBaru">
+                    <Button.Triggers>
+                        <DataTrigger TargetType="Button" Binding="{Binding SedangMenyimpan}" Value="True">
+                            <Setter Property="Text" Value="Menyimpan..." />
+                            <Setter Property="IsEnabled" Value="False" />
+                        </DataTrigger>
+                    </Button.Triggers>
+                </Button>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <controls:NotificationHost />
+    </Grid>
+</ContentPage>

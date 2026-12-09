@@ -23,6 +23,9 @@ public class AbsensiFlowState
     public double SkorWajah { get; set; }
     public string WaktuVerifikasiWajah { get; set; } = string.Empty;
 
+    /// <summary>Foto wajah yang lolos verifikasi, disimpan sebagai bukti di layar verifikasi data.</summary>
+    public byte[]? FotoWajah { get; set; }
+
     public byte[]? FotoBukti { get; set; }
     public string WaktuFoto { get; set; } = string.Empty;
 
@@ -31,14 +34,22 @@ public class AbsensiFlowState
     /// <summary>Nomor absensi/kunjungan hari ini (1-8) untuk kunjungan yang sedang berjalan.</summary>
     public int NomorAbsensi { get; set; }
 
+    /// <summary>
+    /// True selama alur absensi berjalan. Selama itu navigasi mundur diblokir
+    /// agar absensi yang sudah dimulai harus diselesaikan.
+    /// </summary>
+    public bool AbsensiBerjalan { get; set; }
+
     public void Reset()
     {
+        AbsensiBerjalan = false;
         NomorAbsensi = 0;
         TokoTerpilih = null;
         TujuanKunjungan = string.Empty;
         Catatan = string.Empty;
         SkorWajah = 0;
         WaktuVerifikasiWajah = string.Empty;
+        FotoWajah = null;
         FotoBukti = null;
         WaktuFoto = string.Empty;
         JarakMeter = 0;
